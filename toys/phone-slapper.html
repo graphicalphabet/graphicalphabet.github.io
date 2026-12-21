@@ -394,7 +394,7 @@ function addB(G,side){const arr=G.bld[side];const last=arr[arr.length-1];const z
   arr.push(b);}
 function seqGen(arr,step,first){while(!arr.length||arr[arr.length-1]<G.dist+ZF)arr.push(arr.length?arr[arr.length-1]+step:G.dist+first);while(arr.length>1&&arr[1]<G.dist-1)arr.shift();}
 function genWorld(Gx){const G0=G;G=Gx;for(const s of['L','R']){const arr=G.bld[s];while(!arr.length||arr[arr.length-1].z0<G.dist+ZF+8)addB(G,s);while(arr.length&&arr[0].z0+arr[0].len<G.dist-3)arr.shift();}
-  seqGen(G.poles,9,3);seqGen(G.lamps,11,8);seqGen(G.strings,17,12);
+  seqGen(G.poles,9,3);seqGen(G.lamps,11,8);seqGen(G.strings,17,12);while(G.strings.length&&G.strings[0]<G.dist-2.2)G.strings.shift();
   while(!G.decals.length||G.decals[G.decals.length-1].z<G.dist+ZF){const z=(G.decals.length?G.decals[G.decals.length-1].z:G.dist)+rnd(.8,2.6);const r=Math.random();G.decals.push({z,x:rnd(-1.5,1.6),t:r<.1?'manhole':r<.55?'gum':r<.75?'crack':'petal',s:Math.random()*99});}
   while(G.decals.length&&G.decals[0].z<G.dist-2)G.decals.shift();G=G0||Gx;}
 
@@ -495,8 +495,8 @@ function lantern(x,y,r,col,seed,txt){ // chochin: paper lantern with black caps
   if(txt&&r>7){c.fillStyle='#2a2420';c.font=`${r*.8}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,y+r*.05);}c.restore();}
 function drawSign(b,X,dir){
   const z0=b.z0-G.dist;
-  if(b.lant&&b.front==='noren'){const z=z0+.15;if(z>.3&&z<ZF-6){const p=P(X-dir*.16,z,2.05);c.save();c.globalAlpha=clamp((ZF-6-z)/6,0,1);shd(b.seed+5,1.6);const r=UNIT*p[2]*.17;c.fillStyle='#2a2420';c.fillRect(p[0]-.5,p[1]-r*1.5,1,r*.5);lantern(p[0],p[1],r,'#c23a2b',b.seed,pick2(b.seed));c.restore();}}
-  if(!b.sign)return;const z=z0+b.sign.zo;if(z<.3||z>ZF-4)return;
+  if(b.lant&&b.front==='noren'){const z=z0+.15;if(z>-2&&z<ZF-6){const p=P(X-dir*.16,z,2.05);c.save();c.globalAlpha=clamp((ZF-6-z)/6,0,1);shd(b.seed+5,1.6);const r=UNIT*p[2]*.17;c.fillStyle='#2a2420';c.fillRect(p[0]-.5,p[1]-r*1.5,1,r*.5);lantern(p[0],p[1],r,'#c23a2b',b.seed,pick2(b.seed));c.restore();}}
+  if(!b.sign)return;const z=z0+b.sign.zo;if(z<-2||z>ZF-4)return;
   const n=b.sign.t.length,hh=n*.36+.3,y0=b.sign.y;
   const p1=P(X,z,y0+hh),p2=P(X-dir*.42,z,y0);
   const x=Math.min(p1[0],p2[0]),w=Math.abs(p2[0]-p1[0]),yt=p1[1],h=p2[1]-p1[1];
@@ -505,7 +505,7 @@ function drawSign(b,X,dir){
   fillS([[-w/2,0],[w/2,0],[w/2,h],[-w/2,h]],b.sign.c[0],b.seed+40,clamp(w*.02,.3,1.4),[2,4,2,4]);grainOver(b.seed+41,.5);
   c.shadowColor='transparent';
   const fs=.27*UNIT*p1[2];
-  if(fs>5){c.fillStyle=b.sign.c[1];c.font=`700 ${fs}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;c.textAlign='center';c.textBaseline='middle';const st=h/(n+.3);for(let i=0;i<n;i++)c.fillText(b.sign.t[i],0,st*(i+.65));}
+  if(fs>5){c.fillStyle=b.sign.c[1];c.font=`700 ${fs}px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif`;c.textAlign='center';c.textBaseline='middle';const st=h/(n+.3);for(let i=0;i<n;i++)c.fillText(b.sign.t[i]==='ー'?'丨':b.sign.t[i],0,st*(i+.65));}
   c.restore();
 }
 const pick2=s=>['祭','酒','茶','麺','福'][(s|0)%5];
@@ -534,7 +534,7 @@ function drawLamp(z,lz){ // shotengai street lamp with suzuran bells and a nobor
   c.restore();
 }
 function drawString(z,sz){ // festival lanterns strung across the street
-  if(z<.4||z>ZF-8)return;c.save();c.globalAlpha=clamp((ZF-8-z)/6,0,1);
+  if(z<-2||z>ZF-8)return;c.save();c.globalAlpha=clamp((ZF-8-z)/6,0,1);
   const L=P(-2.1,z,4.2),R=P(2.1,z,4.2),sag=UNIT*sOf(z)*.45;
   c.strokeStyle='rgba(42,36,32,.75)';c.lineWidth=1;c.beginPath();c.moveTo(L[0],L[1]);c.quadraticCurveTo((L[0]+R[0])/2,(L[1]+R[1])/2+sag*2,R[0],R[1]);c.stroke();
   const r=UNIT*sOf(z)*.09;shd(sz,1.5);
@@ -642,7 +642,7 @@ function newState(mode){const g={mode,t:0,dist:0,lane:1,px:0,peds:[],fly:[],pops
 const mult=()=>1+Math.min(4,Math.floor(G.combo/5));
 function baseV(){const w=G.mode==='attract'?0:G.wave;const r=[[2.6,3.4,0,40],[3.6,4.4,40,85],[4.6,5.7,85,130],[3.4,3.4,130,131]][w];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
 function interval(){if(G.mode==='attract')return 1.25;const r=[[1.7,1.3,0,40],[1.3,.95,40,85],[.95,.66,85,130],[2.2,2.2,130,131]][G.wave];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
-function mkPed(type,lane){const t=T[type];return{type,lane,x:LANES[lane],tx:LANES[lane],z:SPAWNZ+rnd(0,1.5),v:baseV()*t.spd*rnd(.92,1.08),st:'walk',t:0,anim:rnd(0,9),ph:t.ph||1,res:0,drift:t.beh==='drift'&&Math.random()<.85,stopAt:t.beh==='stop'&&Math.random()<.7?rnd(7,12):-1,stopT:0,flinch:0,skin:type==='tourist'?pick(SKINS):pick(SKINS.slice(0,3)),scr:pick(['#bde0fe','#cfe9c0','#f2c4e8','#f6e7a8']),glasses:Math.random()<.4,seed:Math.random()*999};}
+function mkPed(type,lane){const t=T[type];return{type,lane,x:LANES[lane],tx:LANES[lane],z:SPAWNZ+rnd(0,1.5),v:baseV()*t.spd*rnd(.92,1.08),st:'walk',t:0,anim:rnd(0,9),ph:t.ph||1,res:0,dz:t.beh==='drift'&&Math.random()<.85?[14,9.5,6].slice(0,G.wave>=2?pick([2,3]):pick([1,2])):[],stopAt:t.beh==='stop'&&Math.random()<.7?rnd(7,12):-1,stopT:0,flinch:0,skin:type==='tourist'?pick(SKINS):pick(SKINS.slice(0,3)),scr:pick(['#bde0fe','#cfe9c0','#f2c4e8','#f6e7a8']),glasses:Math.random()<.4,seed:Math.random()*999};}
 function spawn(){
   const w=G.mode==='attract'?0:G.wave;let type=pick(POOL[w]);
   const busy=new Set(G.peds.filter(p=>!p.res&&p.z>SPAWNZ-5).map(p=>p.lane));
@@ -720,7 +720,8 @@ function update(dt){
       let v=p.v;
       if(p.stopAt>0&&p.z<p.stopAt){p.stopT=rnd(.7,1.1);p.stopAt=-1;}
       if(p.stopT>0){p.stopT-=dt;v=0;}
-      if(p.drift&&p.z<15&&p.z>10){p.drift=false;p.lane=pick(p.lane===1?[0,2]:[1]);p.tx=LANES[p.lane];}
+      // lane-hoppers: one hop early on, up to three later, the last one close enough to catch you out
+      if(p.dz.length&&p.z<p.dz[0]){p.dz.shift();p.lane=pick(p.lane===1?[0,2]:[1]);p.tx=LANES[p.lane];}
       p.z-=(WALK+v)*dt;p.x+=(p.tx-p.x)*Math.min(1,dt*2.6);
       if(G.mode==='attract'){if(p.z<6){p.res=1;p.tx=exitX(p);}}
       else if(G.mode==='play'){
@@ -794,7 +795,7 @@ function render(){
   const items=[];
   for(const pz of G.poles){const z=pz-G.dist;if(z>-.6&&z<ZF)items.push([z,0,pz]);}
   for(const lz of G.lamps){const z=lz-G.dist;if(z>-.6&&z<ZF)items.push([z,3,lz]);}
-  for(const sz of G.strings){const z=sz-G.dist;if(z>.4&&z<ZF)items.push([z,4,sz]);}
+  for(const sz of G.strings){const z=sz-G.dist;if(z>-2&&z<ZF)items.push([z,4,sz]);}
   for(const p of G.peds)if(p.z>-.35)items.push([p.z,1,p]);
   if(G.boss)items.push([G.boss.z,2,G.boss]);
   items.sort((a,b)=>b[0]-a[0]);
