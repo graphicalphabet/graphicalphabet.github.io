@@ -541,11 +541,13 @@ function drawString(z,sz){ // festival lanterns strung across the street
   for(let i=1;i<10;i++){const t=i/10,x=lerp(L[0],R[0],t),yy=lerp(L[1],R[1],t)+sag*2*2*t*(1-t)+r*1.2;lantern(x,yy,r,i%3===1?'#f4efe4':'#c23a2b',sz+i,null);}
   c.restore();
 }
-function drawWires(){
-  c.strokeStyle='rgba(42,36,32,.8)';c.lineWidth=1.2;const ps=G.poles;
+function drawWires(){ // overhead power lines fade in with their poles instead of popping into view
+  c.save();c.strokeStyle='rgba(42,36,32,.8)';c.lineWidth=1.2;const ps=G.poles;
   for(let i=0;i<ps.length-1;i++){const z1=ps[i]-G.dist,z2=ps[i+1]-G.dist;if(z2<-.5||z1>ZF)continue;
-    for(const[dx,h]of[[-.33,7.0],[.33,7.0],[0,6.5]]){const p1=P(2.0+dx,Math.max(z1,-.6),h),p2=P(2.0+dx,z2,h);c.beginPath();c.moveTo(p1[0],p1[1]);c.quadraticCurveTo((p1[0]+p2[0])/2,(p1[1]+p2[1])/2+.5*UNIT*sOf((z1+z2)/2),p2[0],p2[1]);c.stroke();}
-    if(i%2===0&&z1>.5){const p1=P(2.0,z1,7.0),p2=P(-2.1,z1+1.5,6.6);c.beginPath();c.moveTo(p1[0],p1[1]);c.quadraticCurveTo((p1[0]+p2[0])/2,(p1[1]+p2[1])/2+.55*UNIT*sOf(z1),p2[0],p2[1]);c.stroke();}}
+    c.globalAlpha=clamp((ZF-z2)/8,0,1);
+    if(c.globalAlpha>0)for(const[dx,h]of[[-.33,7.0],[.33,7.0],[0,6.5]]){const p1=P(2.0+dx,Math.max(z1,-.6),h),p2=P(2.0+dx,z2,h);c.beginPath();c.moveTo(p1[0],p1[1]);c.quadraticCurveTo((p1[0]+p2[0])/2,(p1[1]+p2[1])/2+.5*UNIT*sOf((z1+z2)/2),p2[0],p2[1]);c.stroke();}
+    if(Math.round(ps[i]/9)%2===0&&z1>-1.5){c.globalAlpha=clamp((ZF-z1-1.5)/8,0,1);const p1=P(2.0,z1,7.0),p2=P(-2.1,z1+1.5,6.6);c.beginPath();c.moveTo(p1[0],p1[1]);c.quadraticCurveTo((p1[0]+p2[0])/2,(p1[1]+p2[1])/2+.55*UNIT*sOf(Math.max(z1,0)),p2[0],p2[1]);c.stroke();}}
+  c.restore();
 }
 /* ---------- audio: everything is synthesised live, so there are no sound files ---------- */
 let AC=null,MG=null,MU=null,NB=null,muted=false;
