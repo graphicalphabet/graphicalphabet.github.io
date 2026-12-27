@@ -179,7 +179,8 @@ const card=mkCv(256,256);
  for(let i=0;i<420;i++){g.strokeStyle=`rgba(${Math.random()<.55?'110,85,55':'255,255,250'},${rnd(.06,.2)})`;g.lineWidth=rnd(.3,.9);g.beginPath();let x=Math.random()*256,y=Math.random()*256,a=Math.random()*TAU;g.moveTo(x,y);for(let j=0;j<3;j++){a+=rnd(-.8,.8);x+=Math.cos(a)*rnd(2,6);y+=Math.sin(a)*rnd(2,6);g.lineTo(x,y);}g.stroke();}
  for(let i=0;i<60;i++){g.fillStyle=`rgba(120,90,60,${rnd(.05,.14)})`;g.fillRect(Math.random()*256,Math.random()*256,rnd(.6,1.6),rnd(.6,1.6));}}
 const pencil=mkCv(128,128);{const g=pencil.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,128,128);for(let i=0;i<800;i++){const x=Math.random()*140-6,y=Math.random()*140-6,l=rnd(3,9);g.strokeStyle=`rgba(${Math.random()<.6?'60,45,40':'255,255,255'},${rnd(.08,.24)})`;g.lineWidth=rnd(.5,1.1);g.beginPath();g.moveTo(x,y);g.lineTo(x+l*.8,y-l*.6);g.stroke();}}
-let V2=true;const PSC=()=>V2?.66:.8,vP=()=>V2; // people scale
+let V2=true;const EYE=1.3; // camera height in world units: about the cast's eye level
+const PSC=()=>V2?.66:.8,vP=()=>V2; // people scale
 const v2=()=>V2&&CITY.id==='tokyo'; // style test: richer Tokyo street and office worker
 const washiPat=ctx.createPattern(washi,'repeat'),pencilPat=ctx.createPattern(pencil,'repeat'),cardPat=ctx.createPattern(card,'repeat'),woodPat=ctx.createPattern(wood,'repeat'),wavePat=ctx.createPattern(wave,'repeat');
 document.documentElement.style.setProperty('--grain',`url(${washi.toDataURL()})`);
@@ -189,7 +190,7 @@ function grainOver(seed,alpha,pat){c.save();c.clip();c.shadowColor='transparent'
 let W=1,H=1,HOR=0,GY0=0,UNIT=1,CX=0;
 const D=3.2,ZF=46,SPAWNZ=33,LANES=[-1.1,0,1.1],WALK=2.2,BOSS_AT=130;
 const cam={x:0};
-function resize(){const r=Math.min(1.5,window.devicePixelRatio||1);DPR=r;W=innerWidth;H=innerHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(r,0,0,r,0,0);HOR=H*(W<H?0.42:0.34);GY0=H*1.04;UNIT=Math.min(W*(W<H?0.41:0.36),H*0.36);CX=W/2;}
+function resize(){const r=Math.min(1.5,window.devicePixelRatio||1);DPR=r;W=innerWidth;H=innerHeight;cv.width=Math.round(W*r);cv.height=Math.round(H*r);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(r,0,0,r,0,0);GY0=H*1.04;UNIT=Math.min(W*(W<H?0.41:0.36),H*0.36);HOR=V2?Math.min(H*(W<H?.72:.6),GY0-EYE*UNIT):H*(W<H?0.42:0.34);CX=W/2;}
 addEventListener('resize',resize);resize();
 const sOf=z=>D/(z+D);
 const SKYC={};function skyBase(key,stops,gr){const k=key+'|'+W+'x'+H+'@'+DPR;let o=SKYC[k];
