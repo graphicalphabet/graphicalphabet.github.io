@@ -33,9 +33,11 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
 #hearts svg{width:24px;height:22px;transition:transform .2s,opacity .2s}
 #hearts svg.off{opacity:.28;transform:scale(.8) rotate(-12deg)}
 #prog{flex:1;max-width:300px;margin:7px auto 0;position:relative}
-#progt{height:14px;background-color:var(--paper);background-image:var(--grain);position:relative;overflow:hidden}
-#progf{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--yel)}
-#prog span{position:absolute;right:-12px;top:-9px;background:var(--red);color:#fff;padding:2px 9px 1px;font-size:13px;transform:rotate(4deg)}
+#progt{height:18px;margin-right:52px;background-color:var(--paper);background-image:var(--grain);position:relative;overflow:hidden}
+#progf{position:absolute;left:4px;top:4px;bottom:4px;width:0;max-width:calc(100% - 8px);background:var(--red)}
+#progt::before{content:'';position:absolute;left:4px;right:4px;top:4px;bottom:4px;background:rgba(42,36,32,.16)}
+#prog span{position:absolute;right:0;top:-3px;transform:rotate(-2deg);line-height:1;padding:6px 9px 5px;background:var(--indigo);color:#fff;font-size:12px}
+@media (max-width:640px){#prog{position:absolute;left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));top:calc(48px + env(safe-area-inset-top));max-width:none;margin:0}#sc{margin-left:auto}#bossbar{top:calc(84px + env(safe-area-inset-top))}}
 #sc{text-align:right;margin-right:104px}#sc>div{display:inline-block;min-width:64px}
 #score{display:block;font-size:27px;line-height:.95;color:var(--ink)}
 #combo{display:block;font-size:13px;color:var(--red);line-height:1}#combo:empty{display:none}
@@ -1011,7 +1013,7 @@ function hitBoss(){
   b.st='hit';b.t=0;
   if(b.dev<=0){b.st='down';b.t=0;const bonus=1000+G.hearts*200;G.score+=bonus;banner(CITY.boss.ko[0],CITY.boss.ko[1]+' · +'+bonus);sfx('win');mus.on=false;}
 }
-function startBoss(){G.boss={type:'boss',z:30,lane:1,x:0,tx:0,dev:4,st:'walk',t:0,anim:0,sw:1.6,skin:CITY.boss.skin,scr:'#bde0fe',ph:0,stopT:0,flinch:0,seed:321};banner('Boss',CITY.boss.name);$('bossn').textContent=CITY.boss.name;sfx('boss');$('bossbar').hidden=false;}
+function startBoss(){G.boss={type:'boss',z:30,lane:1,x:0,tx:0,dev:4,st:'walk',t:0,anim:0,sw:1.6,skin:CITY.boss.skin,scr:'#bde0fe',ph:0,stopT:0,flinch:0,seed:321};banner('Boss',CITY.boss.name);$('bossn').textContent=CITY.boss.name;sfx('boss');$('bossbar').hidden=false;$('prog').style.visibility='hidden';}
 function updBoss(dt){
   const b=G.boss;b.t+=dt;b.anim+=dt;b.x+=(b.tx-b.x)*Math.min(1,dt*4.5);
   if(b.st==='walk'){b.z-=(WALK+3+(4-b.dev)*.8)*dt;b.sw-=dt;
@@ -1208,7 +1210,7 @@ function hud(){
 }
 function banner(a,b){const el=$('banner');const bt=$('bant');bt.childNodes.forEach(n=>{if(n.nodeType===3)n.remove();});bt.append(a);const sp=$('bans');sp.childNodes.forEach(n=>{if(n.nodeType===3)n.remove();});sp.append(b||'');sp.hidden=!b;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
 function show(id){for(const s of['title','pausem','over','clear'])$(s).hidden=s!==id;if(id)requestAnimationFrame(()=>cutAll($(id)));}
-function startGame(){au();newState('play');show(null);$('hud').hidden=false;$('bossbar').hidden=true;$('bpause').hidden=false;hudKey='';banner(CITY.banner,CITY.preview?'Preview · Slap phones. Dodge people.':'Slap phones. Dodge people.');mus.on=true;mus.step=0;mus.next=0;last=performance.now();}
+function startGame(){au();newState('play');show(null);$('prog').style.visibility='';$('hud').hidden=false;$('bossbar').hidden=true;$('bpause').hidden=false;hudKey='';banner(CITY.banner,CITY.preview?'Preview · Slap phones. Dodge people.':'Slap phones. Dodge people.');mus.on=true;mus.step=0;mus.next=0;last=performance.now();}
 function toTitle(){newState('attract');show('title');$('hud').hidden=true;$('bossbar').hidden=true;$('bpause').hidden=true;$('best').textContent=BEST.toLocaleString('en-GB');mus.on=false;}
 function pauseGame(){if(!G||G.mode!=='play')return;G.mode='pause';mus.on=false;show('pausem');$('bresume').focus();}
 function resume(){if(G.mode!=='pause')return;au();G.mode='play';mus.on=true;show(null);last=performance.now();}
