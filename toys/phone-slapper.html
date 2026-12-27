@@ -711,8 +711,8 @@ const SFX={
     let b=l;for(const[gap,w]of[[.13,.4],[.09,.22],[.06,.12]]){b+=gap;clack(b,w*v,rnd(2400,3000));}
     for(let i=0;i<5;i++)tone(b+.05+i*rnd(.05,.1),'sine',rnd(4500,7500),0,.05,.018*v,.001);},
   // "whoosh!": a swing through empty air, high to low
-  whoosh(){const t=AC.currentTime; // an airball: a low, hollow swish through nothing, then a sheepish little droop
-    noise(t,.3,'bandpass',900,.8,1.1,.08,180);noise(t+.03,.24,'lowpass',520,.7,.35,.07,200);tone(t+.2,'triangle',300,190,.22,.07,.02);},
+  whoosh(){const t=AC.currentTime; // an airball: a low, hollow swish through nothing
+    noise(t,.3,'bandpass',900,.8,1.1,.08,180);noise(t+.03,.24,'lowpass',520,.7,.35,.07,200);},
   // "oof!": two bodies collide, a soft cloth rustle, then a breathy cartoon "oof"
   oof(){const t=AC.currentTime;tone(t,'sine',150,58,.16,1.6,.002);noise(t,.05,'lowpass',700,.8,.9,.001);noise(t+.01,.09,'bandpass',1200,.8,.25,.005,600);
     // the "oof" is breath, not a voice: an exhale shaped by two vowel resonances, falling as the air runs out
