@@ -716,7 +716,15 @@ const SFX={
   // "oof!": two bodies collide, a soft cloth rustle, then a breathy cartoon "oof"
   oof(){const t=AC.currentTime;tone(t,'sine',150,58,.16,1.6,.002);noise(t,.05,'lowpass',700,.8,.9,.001);noise(t+.01,.09,'bandpass',1200,.8,.25,.005,600);
     // the "oof" is breath, not a voice: an exhale shaped by two vowel resonances, falling as the air runs out
-    noise(t+.04,.2,'bandpass',rnd(520,580),5,.55,.012,330);noise(t+.04,.16,'bandpass',rnd(950,1050),4,.22,.012,600);noise(t+.04,.12,'highpass',2500,.7,.05,.01);},
+    noise(t+.04,.2,'bandpass',rnd(520,580),5,.55,.012,330);noise(t+.04,.16,'bandpass',rnd(950,1050),4,.22,.012,600);noise(t+.04,.12,'highpass',2500,.7,.05,.01);
+    // a short voiced "oof!": a wobbly, falling glottal buzz through "oo" vowel resonances, ending on a soft "f"
+    const v=t+.035,o=AC.createOscillator();o.type='sawtooth';const f0=rnd(190,230);o.frequency.setValueAtTime(f0,v);o.frequency.linearRampToValueAtTime(f0*1.08,v+.03);o.frequency.exponentialRampToValueAtTime(f0*.62,v+.17);
+    const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=rnd(22,28);lg.gain.value=f0*.025;lf.connect(lg);lg.connect(o.frequency);
+    const g=AC.createGain();g.gain.setValueAtTime(.0001,v);g.gain.exponentialRampToValueAtTime(.5,v+.018);g.gain.setValueAtTime(.5,v+.06);g.gain.exponentialRampToValueAtTime(.0001,v+.19);
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.Q.value=.5;o.connect(lp);
+    for(const[f,q,a]of[[340,5,1],[820,6,.45],[2300,6,.08]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;const ga=AC.createGain();ga.gain.value=a*2.2;lp.connect(bp);bp.connect(ga);ga.connect(g);}
+    g.connect(MG);o.start(v);lf.start(v);o.stop(v+.25);lf.stop(v+.25);
+    noise(v+.15,.09,'highpass',2800,.7,.09,.012);},
   // granny's "tut tut"
   tsk(){const t=AC.currentTime;for(const d of[0,.16]){noise(t+d,.018,'bandpass',3200,3,.6);noise(t+d+.03,.015,'bandpass',2600,3,.4);}tone(t+.34,'triangle',420,330,.2,.2);},
   boss(){const t=AC.currentTime;for(let i=0;i<8;i++)taiko(t+i*.07,.5+i*.05);gong(t+.6,.5);[0,5,7,12].forEach((n,i)=>tone(t+.6+i*.1,'p25',293.66*2**(n/12),0,.16,.09));},
