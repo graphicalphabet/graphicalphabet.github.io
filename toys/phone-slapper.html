@@ -572,7 +572,7 @@ function addB(G,side){const arr=G.bld[side];const last=arr[arr.length-1];const z
 function seqGen(arr,step,first){while(!arr.length||arr[arr.length-1]<G.dist+ZF)arr.push(arr.length?arr[arr.length-1]+step:G.dist+first);while(arr.length>1&&arr[1]<G.dist-1)arr.shift();}
 function genWorld(Gx){const G0=G;G=Gx;for(const s of['L','R']){const arr=G.bld[s];while(!arr.length||arr[arr.length-1].z0<G.dist+ZF+8)CITY.addB(G,s);while(arr.length&&arr[0].z0+arr[0].len<G.dist-3)arr.shift();}
   seqGen(G.poles,9,3);seqGen(G.lamps,v2()?7:11,8);seqGen(G.strings,17,12);while(G.strings.length&&G.strings[0]<G.dist-2.2)G.strings.shift();
-  while(!G.decals.length||G.decals[G.decals.length-1].z<G.dist+ZF){const z=(G.decals.length?G.decals[G.decals.length-1].z:G.dist)+rnd(.8,2.6);const r=Math.random();G.decals.push({z,x:rnd(-1.5,1.6),t:r<.1?'manhole':r<.55?'gum':r<.75?'crack':'petal',s:Math.random()*99});}
+  while(!G.decals.length||G.decals[G.decals.length-1].z<G.dist+ZF){const z=(G.decals.length?G.decals[G.decals.length-1].z:G.dist)+(CITY.id==='tokyo'?rnd(1.2,3):rnd(.8,2.6));const r=Math.random();G.decals.push({z,x:rnd(-1.5,1.6),t:r<.14?'manhole':r<.5?'crack':'petal',s:Math.random()*99});}
   while(G.decals.length&&G.decals[0].z<G.dist-2)G.decals.shift();G=G0||Gx;}
 
 function fq(X,za,zb,h1,h2){return[P(X,za,h1),P(X,zb,h1),P(X,zb,h2),P(X,za,h2)];}
@@ -983,6 +983,18 @@ function drawSky_mx(){
   c.globalAlpha=.75;shd(12,1.5);rEll(W*.5+ox*.4,HOR*.93,W*.42,HOR*.03,12,.08,24);c.fillStyle='#f7c98e';c.fill();
   c.restore();
 }
+function drawCherry(z,lz,side){ // Eyvind Earle-style sakura: a tall, slim, leaning trunk under stacked angular tiers of blossom
+  const X=side*1.62,[x,y,s]=P(X,z),u=UNIT*s;if(z>ZF-4)return;
+  c.save();c.globalAlpha=clamp((ZF-4-z)/8,0,1)*clamp((z+2.3)/.5,0,1);c.shadowColor='transparent';
+  const lean=-side*u*.12,tw=Math.max(1.4,u*.075),tr=P(X,z,2.3),tx=x+lean;
+  fP([x-tw/2,y,x+tw/2,y,tx+tw*.28,tr[1],tx-tw*.28,tr[1]],'#3b2a33',lz,.15,1);
+  dl(tx,tr[1]+u*.25,tx-side*u*.42,tr[1]-u*.38,'#3b2a33',tw*.4);dl(tx,tr[1]+u*.1,tx+side*u*.3,tr[1]-u*.62,'#3b2a33',tw*.35);
+  const tiers=[[2.15,.78,'#e98aa8','#f3b6c8'],[2.85,.66,'#ef9db5','#f7c9d6'],[3.5,.5,'#f3b0c3','#fbdbe4'],[4.05,.3,'#f6c1d0','#fde6ec']];
+  for(const[i,[h,w,dk,lt]]of tiers.entries()){const cy=P(X,z,h)[1],cx=tx+lean*(h-2.1)*.6,W=u*w*(1+hs(lz+i)*.12),Hh=u*.55;
+    const L=[cx-W,cy+Hh*.15,cx-W*.55,cy-Hh*.55,cx-W*.1,cy-Hh*.9,cx,cy-Hh*1.05,cx,cy+Hh*.35,cx-W*.6,cy+Hh*.4],Rr=[cx,cy-Hh*1.05,cx+W*.15,cy-Hh*.9,cx+W*.6,cy-Hh*.5,cx+W,cy+Hh*.15,cx+W*.6,cy+Hh*.4,cx,cy+Hh*.35];
+    fP(side<0?Rr:L,dk,lz+i*3,.1,1);fP(side<0?L:Rr,lt,lz+i*3+1,.1,1);
+    c.fillStyle='rgba(255,255,255,.55)';for(let k=0;k<4;k++)c.fillRect(cx+W*(hs(lz+i*9+k)-.5)*1.4,cy-Hh*(.1+hs(lz+i*7+k)*.6),Math.max(1,u*.03),Math.max(1,u*.02));}
+  c.restore();}
 function drawTree_mx(z,lz){ // jacaranda: whitewashed trunk and a cloud of purple blossom
   const X=-1.93,[x,y,s]=P(X,z),u=UNIT*s;
   c.save();c.globalAlpha=clamp((ZF-z)/8,0,1)*clamp((z+2.3)/.5,0,1);
@@ -1267,13 +1279,13 @@ function render(){
   if(!NL)drawWires();
   const items=[];
   for(const pz of G.poles){const z=pz-G.dist;if(z>-2.3&&z<ZF)items.push([z,0,pz]);}
-  for(const lz of G.lamps){const z=lz-G.dist;if(z>-2.3&&z<ZF)items.push([z,3,lz,-1]);if(CITY.lamps2){const z2=z+5.5;if(z2>-2.3&&z2<ZF)items.push([z2,3,lz+5.5,1]);}}
+  for(const lz of G.lamps){const z=lz-G.dist;if(z>-2.3&&z<ZF)items.push([z,3,lz,-1]);if(CITY.lamps2){const z2=z+5.5;if(z2>-2.3&&z2<ZF)items.push([z2,3,lz+5.5,1]);}if(CITY.id==='tokyo'&&V3){const z3=z+2.75;if(z3>-2.3&&z3<ZF)items.push([z3,5,lz+2.75,hs(lz)<.5?-1:1]);}}
   for(const sz of G.strings){const z=sz-G.dist;if(z>-2&&z<ZF)items.push([z,4,sz]);}
   for(const p of G.peds)if(p.z>-.35)items.push([p.z,1,p]);
   if(G.boss)items.push([G.boss.z,2,G.boss]);
   items.sort((a,b)=>b[0]-a[0]);
   for(const[z,k,o,sdd]of items)if(inL(z))(()=>{
-    if(k===0)drawPole(z,o);else if(k===3)CITY.lamp(z,o,sdd);else if(k===4)CITY.string(z,o);
+    if(k===0)drawPole(z,o);else if(k===3)CITY.lamp(z,o,sdd);else if(k===4)CITY.string(z,o);else if(k===5)drawCherry(z,o,sdd);
     else{const tt=T[o.type],[x,y,s]=P(o.x,o.z),kk=tt.h*PSC()*UNIT*s/100;if(kk<.04)return;
       let a=clamp((SPAWNZ+1-o.z)/4,0,1);a*=o.res?clamp(o.z/1.2,0,1)*(o.st==='slap'||o.st==='sulk'?clamp(1-(o.t-.3)/.35,0,1):1):clamp((o.z+.35)/.6,0,1);
       if(k===2)a=clamp((SPAWNZ+2-o.z)/3,0,1)*(o.st==='down'?clamp(1-(o.t-.6)/.6,0,1):1);if(a>.01)drawPerson(o,x,y,kk,a);}
