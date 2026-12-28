@@ -564,7 +564,7 @@ function addB(G,side){const arr=G.bld[side];const last=arr[arr.length-1];const z
   b.rows=Math.max(2,Math.floor((b.h-1.9)/1.3));
   const bal=Math.random()<.45;b.bal=bal;
   for(let i=0;i<b.rows*b.cols;i++){const r=Math.random();b.win.push({t:bal&&r<.3?'futon':bal&&r<.45?'laundry':r<.62?'sudare':r<.72?'shoji':r<.8?'lace':r<.88?'ac':r<.93?'plant':'plain',lit:Math.random()<.5,w:rnd(.62,.8),dy:rnd(-.05,.05),cc:pick(['#f2ecdc','#e9b2b4','#b8d2e6','#f0d98a']),fc:pick(['#f2ecdc','#c23a2b','#26476b','#e8b84a'])});}
-  const f=Math.random();b.front=f<.22?'vending':f<.32?'shutter':'noren';b.vz=rnd(.3,Math.max(.4,len-1.1));
+  const f=Math.random();b.front=f<.22?'vending':f<.32?'shutter':'noren';if(V3&&Math.random()<.12&&!arr.slice(-4).some(o=>o.tree)){b.front='shutter';b.tree=true;b.len=rnd(1.7,2.3);b.cols=1;} // the occasional tree, in a narrow gap between shopsb.vz=rnd(.3,Math.max(.4,len-1.1));
   b.pipe=Math.random()<.6?rnd(.2,len-.2):-1;b.stain=[[rnd(.2,.8),rnd(.2,.8)],[rnd(.2,.8),rnd(.2,.8)]];b.step=Math.random()<.35?rnd(.3,.7):0;b.stepH=rnd(.6,1.6);b.tank=Math.random()<.3;
   b.lant=Math.random()<.55;
   if(Math.random()<(v2()?.95:.6))b.sign={t:pick(SIGNS),c:pick(SCOL),zo:rnd(.5,len-.5),y:rnd(2.7,3.3),rot:rnd(-.05,.05)};
@@ -1279,7 +1279,8 @@ function render(){
   if(!NL)drawWires();
   const items=[];
   for(const pz of G.poles){const z=pz-G.dist;if(z>-2.3&&z<ZF)items.push([z,0,pz]);}
-  for(const lz of G.lamps){const z=lz-G.dist;if(z>-2.3&&z<ZF)items.push([z,3,lz,-1]);if(CITY.lamps2){const z2=z+5.5;if(z2>-2.3&&z2<ZF)items.push([z2,3,lz+5.5,1]);}if(CITY.id==='tokyo'&&V3){const z3=z+2.75;if(z3>-2.3&&z3<ZF)items.push([z3,5,lz+2.75,hs(lz)<.5?-1:1]);}}
+  for(const lz of G.lamps){const z=lz-G.dist;if(z>-2.3&&z<ZF)items.push([z,3,lz,-1]);if(CITY.lamps2&&!V3){const z2=z+5.5;if(z2>-2.3&&z2<ZF)items.push([z2,3,lz+5.5,1]);}}
+  if(V3)for(const[sd2,dir]of[['L',-1],['R',1]])for(const b of G.bld[sd2])if(b.tree){const z=b.z0-G.dist+b.len*.5;if(z>-2.3&&z<ZF)items.push([z,5,b.seed,dir]);}
   for(const sz of G.strings){const z=sz-G.dist;if(z>-2&&z<ZF)items.push([z,4,sz]);}
   for(const p of G.peds)if(p.z>-.35)items.push([p.z,1,p]);
   if(G.boss)items.push([G.boss.z,2,G.boss]);
