@@ -983,6 +983,16 @@ function drawSky_mx(){
   c.globalAlpha=.75;shd(12,1.5);rEll(W*.5+ox*.4,HOR*.93,W*.42,HOR*.03,12,.08,24);c.fillStyle='#f7c98e';c.fill();
   c.restore();
 }
+function helpBadge(x,y,k,a,an){ // a paper speech-badge over a helper: a folded map (Tokyo) or a camera recording (Mexico City)
+  const r=Math.max(7,k*15),bob=Math.sin(an*3)*k*2;y+=bob;c.save();c.globalAlpha*=a;c.shadowColor='transparent';
+  const bub=d=>[x-r*1.3+d,y-r*.95+d,x+r*1.2+d,y-r*1.05+d,x+r*1.3+d,y+r*.68+d,x+r*.3+d,y+r*.72+d,x-r*.05+d,y+r*1.3+d,x-r*.3+d,y+r*.72+d,x-r*1.22+d,y+r*.62+d];
+  fP(bub(r*.14),'#c9bc9f',8,0,1);fP(bub(0),'#fffaf0',7,0,1);
+  if(CITY.helper&&CITY.helper.icon==='map'){const w=r*.55,h=r*.62,cx=x,cy=y-r*.15;
+    fP([cx-w*1.5,cy-h,cx-w*.5,cy-h*.8,cx-w*.5,cy+h,cx-w*1.5,cy+h*.8],'#9ccf8a',1,0,1);fP([cx-w*.5,cy-h*.8,cx+w*.5,cy-h,cx+w*.5,cy+h*.8,cx-w*.5,cy+h],'#cfe8b8',2,0,1);fP([cx+w*.5,cy-h,cx+w*1.5,cy-h*.8,cx+w*1.5,cy+h,cx+w*.5,cy+h*.8],'#9ccf8a',3,0,1);
+    circ(cx+w*.1,cy-h*.25,r*.2,'#c23a2b');circ(cx+w*.1,cy-h*.25,r*.08,'#fffaf0');}
+  else{const cx=x,cy=y-r*.15;fR(cx-r*.75,cy-r*.42,r*1.1,r*.84,'#26305a',4,0);fP([cx+r*.35,cy-r*.18,cx+r*.8,cy-r*.42,cx+r*.8,cy+r*.42,cx+r*.35,cy+r*.18],'#26305a',5,0,1);
+    if(Math.sin(an*6)>-.2)circ(cx-r*.45,cy-r*.15,r*.16,'#e4573d');}
+  c.restore();}
 function drawCherry(z,lz,side){ // Eyvind Earle-style sakura: a tall, slim, leaning trunk under stacked angular tiers of blossom
   const X=side*1.62,[x,y,s]=P(X,z),u=UNIT*s;if(z>ZF-4)return;
   c.save();c.globalAlpha=clamp((ZF-4-z)/8,0,1)*clamp((z+2.3)/.5,0,1);c.shadowColor='transparent';
@@ -1065,7 +1075,7 @@ function stepMX(t,i,w,boss,sd){const bar=i>>3,pos=i%8,tr=boss?-1:0;
 let G=null,BEST=0;const LIGHTS=[];
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
 const glow=()=>{}; // lighting effects removed: mood comes from colour alone
-function newState(mode){const g={mode,t:0,dist:0,lane:1,px:0,peds:[],fly:[],pops:[],bursts:[],bld:{L:[],R:[]},poles:[],lamps:[],strings:[],decals:[],next:1.0,hearts:5,score:0,combo:0,bestCombo:0,slaps:0,dodges:0,perfects:0,inv:0,cool:0,swings:[],shake:0,flash:0,dark:0,wave:0,boss:null,granny:0,seen:{},endT:0};G=g;cam.x=0;genWorld(g);return g;}
+function newState(mode){const g={mode,t:0,dist:0,lane:1,px:0,peds:[],fly:[],pops:[],bursts:[],bld:{L:[],R:[]},poles:[],lamps:[],strings:[],decals:[],next:1.0,hearts:5,score:0,combo:0,bestCombo:0,bumps:0,wrong:0,ctier:1,slaps:0,dodges:0,perfects:0,inv:0,cool:0,swings:[],shake:0,flash:0,dark:0,wave:0,boss:null,granny:0,seen:{},endT:0};G=g;cam.x=0;genWorld(g);return g;}
 const mult=()=>1+Math.min(4,Math.floor(G.combo/5));
 function baseV(){const w=G.mode==='attract'?0:G.wave;const r=[[2.6,3.4,0,40],[3.6,4.4,40,85],[4.6,5.7,85,130],[3.4,3.4,130,131]][w];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
 function interval(){if(G.mode==='attract')return 1.25;const r=[[1.7,1.3,0,40],[1.3,.95,40,85],[.95,.66,85,130],[2.2,2.2,130,131]][G.wave];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
@@ -1081,7 +1091,10 @@ function spawn(){
   // a kid is short enough to hide behind anyone ahead in the same lane, so give kids a clear lane
   if(type==='kid'){free=free.filter(l=>!G.peds.some(p=>!p.res&&p.lane===l&&p.z>SPAWNZ-11));if(!free.length)type=pick(CITY.pair),free=[0,1,2].filter(l=>!busy.has(l));}
   free.sort(()=>Math.random()-.5);
-  for(let i=0;i<n;i++)G.peds.push(mkPed(n===2?pick(CITY.pair):type,free[i]));
+  const help=G.mode==='play'&&w>=1&&n===1&&CITY.helper&&Math.random()<.16&&!G.peds.some(p=>p.helper&&!p.res);
+  if(help)type=CITY.helper.as;
+  for(let i=0;i<n;i++){const q=mkPed(n===2?pick(CITY.pair):type,free[i]);if(help){q.helper=1;q.dz=[];q.ph=1;}G.peds.push(q);}
+  if(help&&!G.seen.help){G.seen.help=1;banner(CITY.helper.title,CITY.helper.sub);}
   if(type==='panadero'&&G.mode==='play')sfx('bell');
   if(G.mode==='play'&&n===1){
     if(type==='kid'&&!G.seen.kid){G.seen.kid=1;banner('Kids: dodge only','Slapping one costs points');}
@@ -1104,8 +1117,9 @@ function slap(){
   if(!tg){const r=P(G.px,1.6,1.1);startSwing(r[0],r[1]);G.cool=.4;sfx('whoosh');G.combo=0;return;}
   const tt=T[tg.type],[sx,sy,s]=P(tg.x,tg.z,tt.h*PSC()*.31);
   startSwing(sx,sy);
-  if(tg.type==='kid'){tg.res=1;tg.st='sulk';tg.t=0;tg.tx=exitX(tg);G.score=Math.max(0,G.score-200);G.combo=0;G.granny=2.4;G.cool=.3;sfx('whoosh');sfx('tsk');pop(sx,sy-30,'−200','#f6b3ab',30);return;}
-  if(T[tg.type].precious){const pr=CITY.prec;sfx('whoosh');sfx(pr.sfx);tg.res=1;tg.st='stare';tg.t=0;tg.tx=exitX(tg);const[bx,by,bs]=P(tg.x,tg.z,T[tg.type].h*PSC()*.85);for(let k=0;k<5;k++)addFly(bx+rnd(-20,20)*bs,by,bs,pr.fly+(k%2));burst(sx,sy,s,pr.cry);G.cool=.6;hurt(2);G.inv=.9;pop(sx,sy-UNIT*s*.9,pr.pop,'#fff',30);return;}
+  if(tg.helper){const h=CITY.helper;tg.res=1;tg.st='stare';tg.t=0;tg.tx=exitX(tg);G.wrong++;G.score=Math.max(0,G.score-150);G.combo=0;G.cool=.35;sfx('whoosh');sfx('oops');pop(sx,sy-UNIT*s*.9,h.pop,'#f6b3ab',28);pop(sx,sy-30,'−150','#f6b3ab',26);return;}
+  if(tg.type==='kid'){G.wrong++;tg.res=1;tg.st='sulk';tg.t=0;tg.tx=exitX(tg);G.score=Math.max(0,G.score-200);G.combo=0;G.granny=2.4;G.cool=.3;sfx('whoosh');sfx('tsk');pop(sx,sy-30,'−200','#f6b3ab',30);return;}
+  if(T[tg.type].precious){G.wrong++;const pr=CITY.prec;sfx('whoosh');sfx(pr.sfx);tg.res=1;tg.st='stare';tg.t=0;tg.tx=exitX(tg);const[bx,by,bs]=P(tg.x,tg.z,T[tg.type].h*PSC()*.85);for(let k=0;k<5;k++)addFly(bx+rnd(-20,20)*bs,by,bs,pr.fly+(k%2));burst(sx,sy,s,pr.cry);G.cool=.6;hurt(2);G.inv=.9;pop(sx,sy-UNIT*s*.9,pr.pop,'#fff',30);return;}
   sfx('slap',false);sfx('clatter');addFly(sx,sy,s,tg.type==='gamer'?'handheld':'phone');G.cool=.16;
   const perfect=tg.z<1.9;G.combo++;G.slaps++;if(perfect)G.perfects++;G.bestCombo=Math.max(G.bestCombo,G.combo);
   const pts=(100+(perfect?50:0))*mult();G.score+=pts;burst(sx,sy,s);pop(sx,sy-s*UNIT*.55,'+'+pts+(perfect?' PERFECT':''),perfect?'#f3d35a':'#fff',perfect?30:26);
@@ -1135,14 +1149,14 @@ function updBoss(dt){
 
 /* ---------- cities: Tokyo first, then east with the Earth's spin ---------- */
 const CITIES=[
-  {id:'tokyo',name:'Tokyo',banner:'Tokyo 東京',addB,bld:drawBld,sign:drawSign,sky:drawSky,lamp:drawLamp,string:drawString,step:stepTokyo,bpm:[120,128,138,150],
+  {id:'tokyo',helper:{as:'ol',icon:'map',title:'Some phones are helping',sub:'A map for a lost tourist? Don’t slap',pop:'She was helping!'},name:'Tokyo',banner:'Tokyo 東京',addB,bld:drawBld,sign:drawSign,sky:drawSky,lamp:drawLamp,string:drawString,step:stepTokyo,bpm:[120,128,138,150],
    pool:POOL,pair:['salary','ol','gamer'],skins:SKINS.slice(0,3),petal:'#f0b8c4',mh:'#d9a7b0',floor:['#4f4b6c','#5f5a7c'],words:WORDS,
    cards:[['salary','slap'],['ol','walk'],['kid','walk',1.3],['rider','walk',1.25]],kidCard:'It’s a picture book. Slapping costs points',
    prec:{title:'Never slap the bento rider',sub:'Someone’s lunch is in there',card:'Someone’s lunch is in there. It costs two hearts',fly:'bento',cry:'NOOO!',pop:'Someone’s lunch!',sfx:'spill'},
    lamps2:1,propDim:.62,
    boss:{name:'The Ultimate Commuter',skin:'#efc8a4',ko:['K.O.!','Commuter disconnected']},granny:{coat:'#6b4a7a',say:['Kora!','こら!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say お先にどうぞ (osaki ni dōzo, “after you”).'},
-  {id:'cdmx',name:'Mexico City',banner:'Ciudad de México',addB:addB_mx,bld:drawBld_mx,sign:drawSign_mx,sky:drawSky_mx,lamp:drawTree_mx,string:drawPicado,step:stepMX,bpm:[104,110,118,126],
+  {id:'cdmx',name:'Mexico City',banner:'Ciudad de México',helper:{as:'student',icon:'rec',title:'Some phones are helping',sub:'Filming the band for a friend? Don’t slap',pop:'¡Estaba grabando!'},addB:addB_mx,bld:drawBld_mx,sign:drawSign_mx,sky:drawSky_mx,lamp:drawTree_mx,string:drawPicado,step:stepMX,bpm:[104,110,118,126],
    pool:[['salary','ol','mariachi','salary'],['salary','ol','gamer','student','mariachi','kid','tourist'],['salary','ol','gamer','student','mariachi','tourist','kid','panadero','salary','student'],['salary','ol','student']],
    pair:['salary','ol','student'],skins:SKINS.slice(1,5),petal:'#a98ad8',mh:'#c9b8a6',floor:['#d2b48c','#e2c59c'],words:['¡ZAS!','¡PAF!','¡PUM!','SLAP!','¡TOMA!','WHAP!'],
    look:{ol:{top:'#e2654f',bot:'#2b2a33',leg:'#2b2a33',shoe:'#5a3422',hair:'#2a1c16'},kid:{top:'#7a2032',leg:'#2b3550',shoe:'#1e1c1b',hair:'#1f1a17'},boss:{top:'#2b6cb0',leg:'#2b6cb0',shoe:'#c23a2b',hair:'#1f1a17'}},
@@ -1289,7 +1303,7 @@ function render(){
     if(k===0)drawPole(z,o);else if(k===3)CITY.lamp(z,o,sdd);else if(k===4)CITY.string(z,o);else if(k===5)drawCherry(z,o,sdd);
     else{const tt=T[o.type],[x,y,s]=P(o.x,o.z),kk=tt.h*PSC()*UNIT*s/100;if(kk<.04)return;
       let a=clamp((SPAWNZ+1-o.z)/4,0,1);a*=o.res?clamp(o.z/1.2,0,1)*(o.st==='slap'||o.st==='sulk'?clamp(1-(o.t-.3)/.35,0,1):1):clamp((o.z+.35)/.6,0,1);
-      if(k===2)a=clamp((SPAWNZ+2-o.z)/3,0,1)*(o.st==='down'?clamp(1-(o.t-.6)/.6,0,1):1);if(a>.01)drawPerson(o,x,y,kk,a);}
+      if(k===2)a=clamp((SPAWNZ+2-o.z)/3,0,1)*(o.st==='down'?clamp(1-(o.t-.6)/.6,0,1):1);if(a>.01){drawPerson(o,x,y,kk,a);if(o.helper&&!o.res)helpBadge(x,y-kk*(V2?122:112),kk,a,o.anim);}}
   })();
   LAYER_END();}
   for(const f of G.fly){c.save();c.translate(f.x,f.y);c.rotate(f.r);shd(f.vr*7,3,2);
