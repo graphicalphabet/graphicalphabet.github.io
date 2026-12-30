@@ -1087,7 +1087,7 @@ function stepMX(t,i,w,boss,sd){const bar=i>>3,pos=i%8,tr=boss?-1:0;
 let G=null,BEST=0;const LIGHTS=[];
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
 const glow=()=>{}; // lighting effects removed: mood comes from colour alone
-function newState(mode){const g={mode,t:0,dist:0,lane:1,px:0,peds:[],fly:[],pops:[],bursts:[],bld:{L:[],R:[]},poles:[],lamps:[],strings:[],decals:[],next:1.0,hearts:5,score:0,combo:0,bestCombo:0,bumps:0,wrong:0,ctier:1,slaps:0,dodges:0,perfects:0,inv:0,cool:0,swings:[],shake:0,flash:0,dark:0,wave:0,boss:null,granny:0,seen:{},endT:0};G=g;cam.x=0;genWorld(g);return g;}
+function newState(mode){const g={mode,t:0,dist:0,lane:1,px:0,peds:[],fly:[],pops:[],bursts:[],bld:{L:[],R:[]},poles:[],lamps:[],strings:[],decals:[],next:1.0,hearts:5,score:0,combo:0,bestCombo:0,bumps:0,wrong:0,ctier:1,slaps:0,dodges:0,perfects:0,inv:0,cool:0,swings:[],shake:0,flash:0,dark:0,wave:0,boss:null,granny:0,seen:{},endT:0,ev:null,evDone:0,conf:[],lu:null,luAt:[rnd(22,34),rnd(92,112)],luGot:0,tilt:0};G=g;cam.x=0;genWorld(g);return g;}
 const mult=()=>1+Math.min(4,Math.floor(G.combo/5));
 function baseV(){const w=G.mode==='attract'?0:G.wave;const r=[[2.6,3.4,0,40],[3.6,4.4,40,85],[4.6,5.7,85,130],[3.4,3.4,130,131]][w];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
 function interval(){if(G.mode==='attract')return 1.25;const r=[[1.7,1.3,0,40],[1.3,.95,40,85],[.95,.66,85,130],[2.2,2.2,130,131]][G.wave];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
