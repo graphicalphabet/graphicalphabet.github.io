@@ -78,6 +78,12 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
 .cities button{background-color:#fffaf0;background-image:var(--grain);font-size:14px;line-height:1.1;padding:7px 10px 5px;min-height:40px}
 .cities button[aria-pressed=true]{background-color:var(--indigo);background-blend-mode:multiply;color:#fff}
 .cities button:disabled{opacity:.55;cursor:default}
+.stamps[hidden]{display:none}.stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:0 auto 10px}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:46px;border-radius:47% 53% 50% 48%/52% 46% 54% 49%;border:2.6px solid var(--c);border-left-width:1.8px;border-bottom-width:3.2px;box-shadow:inset 0 0 0 2.5px transparent,inset 0 0 0 3.8px var(--c);color:var(--c);transform:rotate(var(--r));opacity:.82;line-height:1;mix-blend-mode:multiply;-webkit-mask-image:var(--ink);mask-image:var(--ink);-webkit-mask-size:70px;mask-size:70px;-webkit-mask-position:var(--mp,0 0);mask-position:var(--mp,0 0)}.stamp b{font-size:13px}.stamp small{font-size:6.5px;letter-spacing:.04em;text-transform:uppercase;margin-top:2px;font-family:var(--body);font-weight:700}
+
+.stars{display:flex;justify-content:center;gap:14px;margin:2px 0 6px}.star{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-family:var(--body);opacity:.5}.star b,.sp{display:block;width:42px;height:40px;background:#cfc6b4;clip-path:polygon(50% 0,62% 36%,100% 37%,69% 59%,81% 100%,50% 76%,19% 100%,31% 59%,0 37%,38% 36%)}.star.on{opacity:1}.star.on b{background:linear-gradient(100deg,#f0c75a 50%,#d9a33a 50%);animation:stpop .45s cubic-bezier(.3,1.6,.5,1) var(--d) both}
+.cities small.st{display:flex;gap:1px;justify-content:center;margin-top:2px}.sp{display:inline-block;width:10px;height:9.5px;background:rgba(0,0,0,.18)}.sp.on{background:#e0a21b}.cities button[aria-pressed=true] .sp.on{background:var(--yel)}.cities button[aria-pressed=true] .sp{background:rgba(255,255,255,.3)}
+@keyframes stpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}@media (prefers-reduced-motion:reduce){.star.on b{animation:none}}
 @media (max-width:480px){.cities{gap:4px}.cities button{font-size:12px;padding:5px 7px 4px;min-height:34px}}
 .cities small{display:block;font:600 11px/1.2 var(--body);opacity:.85;margin-top:2px}
 .cities button:focus-visible>cut-bg{background-color:var(--yel)!important}
@@ -103,12 +109,13 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
 .note{background-color:var(--indigo);background-image:var(--grain);background-blend-mode:multiply;color:#fff;padding:12px 14px 13px;margin:0 0 16px;font:500 15px/1.35 var(--body);transform:rotate(.6deg)}
 .note b{display:block;font:400 21px/1.15 var(--disp);color:#f4e2ad;margin-bottom:2px}
 .new{color:var(--red)}
-@media (max-height:640px) and (orientation:landscape){.rules{grid-template-columns:repeat(4,minmax(0,1fr))}.rules img{width:50px;height:56px}.logo{font-size:38px}.logo .w{display:inline}}
+@media (max-height:640px) and (orientation:landscape){.rules{grid-template-columns:repeat(4,minmax(0,1fr))}.rules img{width:40px;height:45px}.logo{font-size:38px}.logo .w{display:inline}}
 </style>
 <section id="title" class="ov">
   <div class="card paper cut">
     <h1 class="logo" aria-label="Phone Slapper"><span class="w" data-t="PHONE"></span><span class="w" data-t="SLAPPER"></span></h1>
     <div class="cities" id="cities" role="group" aria-label="Choose a city"></div>
+    <div class="stamps" id="stamps" hidden></div>
     <div class="stage cut"><span id="stagel">Stage 1 • Tokyo</span></div>
     <ul class="rules">
       <li><div class="cut"><img id="pf1" alt=""><b>Slap the phone</b><span>Tap, click or Space when they’re close</span></div></li>
@@ -143,6 +150,7 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
 <section id="clear" class="ov" hidden>
   <div class="card paper cut">
     <h2 id="ctitle">Tokyo cleared!</h2>
+    <div class="stars" id="cstars" role="img"></div>
     <div class="big" id="cscore">0</div>
     <p class="meta" style="margin:0 0 4px">Best: <span id="cbest">0</span> <span id="cnew" class="new" hidden>New best!</span></p>
     <div class="stats" id="cstats"></div>
@@ -1145,7 +1153,7 @@ function updBoss(dt){
   const b=G.boss;b.t+=dt;b.anim+=dt;b.x+=(b.tx-b.x)*Math.min(1,dt*4.5);
   if(b.st==='walk'){b.z-=(WALK+3+(4-b.dev)*.8)*dt;b.sw-=dt;
     if(b.sw<=0&&b.z>5){b.lane=pick([0,1,2].filter(l=>l!==b.lane));b.tx=LANES[b.lane];b.sw=rnd(.9,1.6)-(4-b.dev)*.15;}
-    if(b.z<.6){if(G.mode==='play'&&Math.abs(b.x-G.px)<.7&&hurt(1)){sfx('oof');pop(CX,H*.45,'Oof!','#f6b3ab',42);}b.st='knock';b.t=0;}}
+    if(b.z<.6){if(G.mode==='play'&&Math.abs(b.x-G.px)<.7&&hurt(1)){G.bumps++;sfx('oof');pop(CX,H*.45,'Oof!','#f6b3ab',42);}b.st='knock';b.t=0;}}
   else if(b.st==='hit'){if(b.t>.4){b.st='knock';b.t=0;}}
   else if(b.st==='knock'){b.z+=20*dt;if(b.z>=17){b.st='walk';b.sw=.6;}}
   else if(b.st==='down'){if(b.t>.6)b.z+=7*dt;b.tx=1.9;if(b.t>2.2&&G.mode==='play'){G.mode='won';G.endT=.3;}}
@@ -1175,13 +1183,20 @@ let CITY=CITIES[0],UNLOCK=0;
 try{UNLOCK=Math.min(BUILT-1,+localStorage.getItem('ps.unlock')||0);}catch(e){}
 if(/(^|[?#&])all\b/.test(location.search+location.hash))UNLOCK=BUILT-1; // reviewers: add #all to the address to open every city
 const bestOf=id=>{try{return+localStorage.getItem('ps.best.'+id)||0;}catch(e){return 0;}};
+const starsOf=id=>{try{return +localStorage.getItem('ps.stars.'+id)||0;}catch(e){return 0;}};
+const STAMP={tokyo:['#c23a2b','TYO'],cdmx:['#2a9d8f','MEX'],nyc:['#26305a','NYC'],london:['#c23a2b','LDN'],paris:['#26305a','PAR'],lagos:['#2f7d4f','LOS'],cairo:['#b8862b','CAI'],mumbai:['#d94f8a','BOM'],shanghai:['#c23a2b','SHA']};
+(function(){const cv=document.createElement('canvas');cv.width=cv.height=140;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,140,140);g.globalCompositeOperation='destination-out';
+  for(let i=0;i<520;i++){g.globalAlpha=Math.random()*.7;g.beginPath();g.arc(Math.random()*140,Math.random()*140,Math.random()*1.6+.3,0,6.3);g.fill();}
+  for(let i=0;i<6;i++){g.globalAlpha=.35;g.beginPath();g.ellipse(Math.random()*140,Math.random()*140,Math.random()*14+6,Math.random()*4+2,Math.random()*3,0,6.3);g.fill();}
+  document.documentElement.style.setProperty('--ink',`url(${cv.toDataURL()})`);})();
+function stamps(){const got=CITIES.filter(x=>starsOf(x.id)>0);const el=$('stamps');el.hidden=!got.length;el.setAttribute('aria-label','Passport stamps');{const n=got.length<=5?got.length:Math.ceil(got.length/2);el.style.maxWidth=(n*46+(n-1)*10+2)+'px';}el.setAttribute('role','list');el.innerHTML=got.length?got.map((x,k)=>{const[c,t]=STAMP[x.id]||['#26305a',x.name];return`<span class="stamp" role="listitem" style="--c:${c};--r:${(k%2?6:-8)+(k*3%5)}deg;--mp:${k*23%70}px ${k*37%70}px" title="${x.name}"><b>${t}</b><small>${x.name}</small></span>`;}).join(''):'';}
 function setCity(i){CITY=CITIES[i];BEST=bestOf(CITY.id);
   $('stagel').textContent=`Stage ${i+1} • ${CITY.name}${CITY.preview?' · Preview':''}`;
   $('r3s').textContent=CITY.kidCard;$('r4b').textContent=CITY.prec.title;$('r4s').textContent=CITY.prec.card;
   $('best').textContent=BEST.toLocaleString('en-GB');
-  const box=$('cities');box.innerHTML=CITIES.map((x,k)=>{const lock=!x.soon&&k>UNLOCK;return`<button class="cut" data-i="${k}" aria-pressed="${k===i}" ${x.soon||lock?'disabled':''}>${x.name}${x.soon?'<small>Soon</small>':lock?`<small>Beat ${CITIES[k-1].name}</small>`:x.preview?'<small>Preview</small>':''}</button>`;}).join('');
+  const box=$('cities');box.innerHTML=CITIES.map((x,k)=>{const lock=!x.soon&&k>UNLOCK;return`<button class="cut" data-i="${k}" aria-pressed="${k===i}" ${x.soon||lock?'disabled':''}>${x.name}${x.soon?'<small>Soon</small>':lock?`<small>Beat ${CITIES[k-1].name}</small>`:starsOf(x.id)?`<small class="st" aria-label="${starsOf(x.id)} of 3 stars">${[0,1,2].map(j=>`<i class="sp${j<starsOf(x.id)?' on':''}"></i>`).join('')}</small>`:''}</button>`;}).join('');
   box.querySelectorAll('button:not([disabled])').forEach(b=>b.onclick=()=>{const k=+b.dataset.i;if(k===CITIES.indexOf(CITY))return;setCity(k);newState('attract');});
-  requestAnimationFrame(()=>cutAll(box));
+  stamps();requestAnimationFrame(()=>cutAll(box));
   if(typeof portraits==='function')portraits();}
 
 /* ---------- update ---------- */
@@ -1207,7 +1222,7 @@ function update(dt){
       p.z-=(WALK+v)*dt;p.x+=(p.tx-p.x)*Math.min(1,dt*2.6);
       if(G.mode==='attract'){if(p.z<6){p.res=1;p.tx=exitX(p);}}
       else if(G.mode==='play'){
-        if(Math.abs(p.x-G.px)<.62&&p.z<.55){p.res=1;p.st='bump';p.t=0;p.z+=1;p.tx=exitX(p);if(hurt(1)){sfx('oof');pop(CX,H*.45,pick(['Oof!','Ouch!','Hey!']),'#f6b3ab',42);}}
+        if(Math.abs(p.x-G.px)<.62&&p.z<.55){p.res=1;p.st='bump';p.t=0;p.z+=1;p.tx=exitX(p);if(hurt(1)){G.bumps++;sfx('oof');pop(CX,H*.45,pick(['Oof!','Ouch!','Hey!']),'#f6b3ab',42);}}
         else if(p.z<-.1){p.res=1;G.dodges++;G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);G.score+=50*mult();}
       }
     }else{
@@ -1356,7 +1371,7 @@ function hud(){
 function banner(a,b){const el=$('banner');const bt=$('bant');bt.childNodes.forEach(n=>{if(n.nodeType===3)n.remove();});bt.append(a);const sp=$('bans');sp.childNodes.forEach(n=>{if(n.nodeType===3)n.remove();});sp.append(b||'');sp.hidden=!b;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
 function show(id){for(const s of['title','pausem','over','clear'])$(s).hidden=s!==id;if(id)requestAnimationFrame(()=>cutAll($(id)));}
 function startGame(){au();newState('play');show(null);$('prog').style.visibility='';$('hud').hidden=false;$('bossbar').hidden=true;$('bpause').hidden=false;hudKey='';banner(CITY.banner,CITY.preview?'Preview · Slap phones. Dodge people.':'Slap phones. Dodge people.');mus.on=true;mus.step=0;mus.next=0;last=performance.now();}
-function toTitle(){newState('attract');show('title');$('hud').hidden=true;$('bossbar').hidden=true;$('bpause').hidden=true;$('best').textContent=BEST.toLocaleString('en-GB');mus.on=false;}
+function toTitle(){newState('attract');setCity(CITIES.indexOf(CITY));show('title');$('hud').hidden=true;$('bossbar').hidden=true;$('bpause').hidden=true;$('best').textContent=BEST.toLocaleString('en-GB');mus.on=false;}
 function pauseGame(){if(!G||G.mode!=='play')return;G.mode='pause';mus.on=false;show('pausem');$('bresume').focus();}
 function resume(){if(G.mode!=='pause')return;au();G.mode='play';mus.on=true;show(null);last=performance.now();}
 function finish(win){
@@ -1364,7 +1379,9 @@ function finish(win){
   const isNew=G.score>BEST&&G.score>0;if(isNew){BEST=G.score;try{localStorage.setItem('ps.best.'+CITY.id,BEST);}catch(e){}}
   const ci=CITIES.indexOf(CITY),nx=CITIES[ci+1];
   if(win&&ci===UNLOCK&&nx&&!nx.soon){UNLOCK=ci+1;try{localStorage.setItem('ps.unlock',UNLOCK);}catch(e){}}
-  if(win){$('ctitle').textContent=CITY.name+' cleared!';$('cthanks').textContent=CITY.thanks;const open=nx&&!nx.soon;$('bnext').hidden=!open;if(open)$('bnext').lastChild.textContent='Go to '+nx.name;$('cnext').textContent=open?'Next stop: '+nx.name+(nx.preview?' (preview)':'')+'.':nx?'Next stop: '+nx.name+'. Coming soon.':'You’ve seen every city so far.';$('cnext').hidden=open;}
+  if(win){const st=[1,G.bumps===0?1:0,G.wrong===0?1:0],n=st[0]+st[1]+st[2],old=starsOf(CITY.id);if(n>old)try{localStorage.setItem('ps.stars.'+CITY.id,n);}catch(e){}
+    $('cstars').innerHTML=[['Cleared',st[0]],['No bumps',st[1]],['No wrong slaps',st[2]]].map(([l,v],k)=>`<div class="star${v?' on':''}" style="--d:${k*.25}s"><b aria-hidden="true"></b><span>${l}</span></div>`).join('');$('cstars').setAttribute('aria-label',n+' of 3 stars');
+    $('ctitle').textContent=CITY.name+' cleared!';$('cthanks').textContent=CITY.thanks;const open=nx&&!nx.soon;$('bnext').hidden=!open;if(open)$('bnext').lastChild.textContent='Go to '+nx.name;$('cnext').textContent=open?'Next stop: '+nx.name+(nx.preview?' (preview)':'')+'.':nx?'Next stop: '+nx.name+'. Coming soon.':'You’ve seen every city so far.';$('cnext').hidden=open;}
   const p=win?'c':'o',fmt=n=>n.toLocaleString('en-GB');
   $(p+'score').textContent=fmt(G.score);$(p+'best').textContent=fmt(BEST);$(p+'new').hidden=!isNew;
   $(p+'stats').innerHTML=[['Slaps',G.slaps],['Dodges',G.dodges],['Perfect',G.perfects],['Best combo',G.bestCombo]].map(([l,v])=>`<div class="cut"><b>${v}</b><span>${l}</span></div>`).join('');
