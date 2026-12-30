@@ -1250,6 +1250,13 @@ function update(dt){
       p.z-=sp*dt;if(p.t>.25||p.st==='walk')p.x+=(p.tx-p.x)*Math.min(1,dt*5);
     }
   }
+  { // nobody walks hidden right behind someone else in the same lane: they hang back until there's room
+    const live=G.peds.filter(p=>!p.res&&!p.band).sort((a,b)=>a.z-b.z),GAP=5.5;
+    for(let i=1;i<live.length;i++){const p=live[i];for(let j=i-1;j>=0;j--){const q=live[j];if(Math.abs(q.tx-p.tx)<.5){if(p.z-q.z<GAP)p.z=q.z+GAP;break;}}
+      // and never three abreast: the last of a would-be wall hangs back so one lane always stays open
+      const near=G.peds.filter(q=>q!==p&&!q.res&&q.z<=p.z&&p.z-q.z<2.6&&Math.abs(q.tx-p.tx)>.5);
+      if(new Set(near.map(q=>Math.round(q.tx))).size>=2)p.z=Math.max(...near.map(q=>q.z))+2.6;}
+  }
   G.peds=G.peds.filter(p=>p.z>-.45);
   if(G.boss)updBoss(dt);
   for(const f of G.fly){f.vy+=2200*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;f.t+=dt;}
