@@ -834,6 +834,7 @@ const SFX={
   // granny's "tut tut"
   combo(t){const n=AC.currentTime,b=[523,587,659,784,880][Math.min(4,(t||2)-1)];[1,1.25,1.5,2].forEach((m,i)=>tone(n+i*.055,'p25',b*m,0,.09,.16,.004));tone(n+.22,'triangle',b*2,0,.22,.12,.005);},
   cbreak(){const n=AC.currentTime;tone(n,'triangle',660,330,.28,.14,.005);tone(n+.05,'p25',494,247,.24,.07,.005);},
+  phase(){const t=AC.currentTime;for(let i=0;i<4;i++)taiko(t+i*.09,.45+i*.08);[0,3,7,10].forEach((n,i)=>tone(t+.1+i*.07,'p25',220*2**(n/12),0,.12,.1,.004));},
   scramble(){const t=AC.currentTime;for(let k=0;k<3;k++){const d=t+k*.42;tone(d,'sine',2600,3300,.07,.07,.003);tone(d+.1,'sine',2600,3300,.07,.07,.003);}}, // Tokyo's 'piyo piyo' crossing chirp
   parade(){const t=AC.currentTime;[0,4,7,12,7,12].forEach((n,i)=>{tone(t+i*.11,'sawtooth',392*2**(n/12),0,.12,.05,.01);tone(t+i*.11,'p25',392*2**(n/12),0,.1,.05,.006);});for(let i=0;i<4;i++)taiko(t+i*.22,.4);},
   oops(){const n=AC.currentTime;tone(n,'triangle',520,390,.14,.18,.005);tone(n+.15,'triangle',440,300,.22,.16,.005);},
@@ -1118,6 +1119,7 @@ function spawn(){
   }
 }
 const exitX=p=>{const e=V2?1.38:1.85;return p.x<-.3?-e:p.x>.3?e:(Math.random()<.5?-e:e);};
+function hard(a,b){G.hardB=G.t;banner(a,b);}
 function pop(x,y,txt,col,size){G.pops.push({x,y,txt,col:col||'#fff',t:0,size:size||26});}
 function addFly(x,y,s,kind){G.fly.push({x,y,vx:(Math.random()<.5?-1:1)*rnd(450,850)*Math.max(.55,s),vy:-rnd(650,950)*Math.max(.6,s),r:0,vr:rnd(-14,14),sz:Math.max(12,UNIT*s*.17)*(kind==='tablet'?1.5:1),t:0,kind});}
 const WORDS=['SLAP!','THWACK!','SMACK!','WHAP!','PAF!','BOP!'];
@@ -1151,6 +1153,7 @@ function hitBoss(){
   sfx('slap',true);sfx('clatter');G.combo++;G.slaps++;G.bestCombo=Math.max(G.bestCombo,G.combo);
   const pts=300*mult();G.score+=pts;pop(sx,sy-s*UNIT*.6,'+'+pts,'#f3d35a',34);G.cool=.2;
   b.st='hit';b.t=0;
+  if(b.dev===2){hard(CITY.boss.p2[0],CITY.boss.p2[1]);sfx('phase');}else if(b.dev===1){hard(CITY.boss.p3[0],CITY.boss.p3[1]);sfx('phase');}
   if(b.dev<=0){b.st='down';b.t=0;const bonus=1000+G.hearts*200;G.score+=bonus;banner(CITY.boss.ko[0],CITY.boss.ko[1]+' · +'+bonus);sfx('win');mus.on=false;}
 }
 function startBoss(){G.boss={type:'boss',z:30,lane:1,x:0,tx:0,dev:4,st:'walk',t:0,anim:0,sw:1.6,skin:CITY.boss.skin,scr:'#bde0fe',ph:0,stopT:0,flinch:0,seed:321};banner('Boss',CITY.boss.name);$('bossn').textContent=CITY.boss.name;sfx('boss');$('bossbar').hidden=false;$('prog').style.visibility='hidden';}
@@ -1158,9 +1161,11 @@ function updBoss(dt){
   const b=G.boss;b.t+=dt;b.anim+=dt;b.x+=(b.tx-b.x)*Math.min(1,dt*4.5);
   if(b.st==='walk'){b.z-=(WALK+3+(4-b.dev)*.8)*dt;b.sw-=dt;
     if(b.sw<=0&&b.z>5){b.lane=pick([0,1,2].filter(l=>l!==b.lane));b.tx=LANES[b.lane];b.sw=rnd(.9,1.6)-(4-b.dev)*.15;}
+    if(b.feint&&b.z<7.5){b.feint=false;b.lane=pick([0,1,2].filter(l=>l!==b.lane&&Math.abs(l-b.lane)===1));b.tx=LANES[b.lane];sfx('move');} // last phone: one late sidestep
     if(b.z<.6){if(G.mode==='play'&&Math.abs(b.x-G.px)<.7&&hurt(1)){G.bumps++;sfx('oof');pop(CX,H*.45,'Oof!','#f6b3ab',42);}b.st='knock';b.t=0;}}
   else if(b.st==='hit'){if(b.t>.4){b.st='knock';b.t=0;}}
-  else if(b.st==='knock'){b.z+=20*dt;if(b.z>=17){b.st='walk';b.sw=.6;}}
+  else if(b.st==='knock'){b.z+=20*dt;if(b.z>=17){b.st='walk';b.sw=.6;b.feint=b.dev===1;
+    if(b.dev<=2&&G.mode==='play'){for(const l of[0,1,2].filter(l=>l!==b.lane)){const q=mkPed(CITY.boss.crew,l);q.z=b.z+rnd(1.5,4);q.dz=[];q.stopAt=-1;q.crew=1;G.peds.push(q);}}}}
   else if(b.st==='down'){if(b.t>.6)b.z+=7*dt;b.tx=1.9;if(b.t>2.2&&G.mode==='play'){G.mode='won';G.endT=.3;}}
 }
 
@@ -1171,6 +1176,7 @@ const CITIES=[
    cards:[['salary','slap'],['ol','walk'],['kid','walk',1.3],['rider','walk',1.25]],kidCard:'It’s a picture book. Slapping costs points',
    prec:{title:'Never slap the bento rider',sub:'Someone’s lunch is in there',card:'Someone’s lunch is in there. It costs two hearts',fly:'bento',cry:'NOOO!',pop:'Someone’s lunch!',sfx:'spill'},
    lamps2:1,propDim:.62,
+   event:{k:'scramble',dur:14,title:'Scramble crossing!',sub:'The lights changed. Everyone’s crossing at once'},boss:{name:'The Ultimate Commuter',skin:'#efc8a4',ko:['K.O.!','Commuter disconnected'],crew:'salary',p2:['Calling in colleagues','Two more commuters join the rush'],p3:['Last phone!','The Commuter sidesteps at the last moment']},granny:{coat:'#6b4a7a',say:['Kora!','こら!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say お先にどうぞ (osaki ni dōzo, “after you”).'},
   {id:'cdmx',name:'Mexico City',banner:'Ciudad de México',helper:{as:'student',icon:'rec',title:'Some phones are helping',sub:'Filming the band for a friend? Don’t slap',pop:'¡Estaba grabando!'},addB:addB_mx,bld:drawBld_mx,sign:drawSign_mx,sky:drawSky_mx,lamp:drawTree_mx,string:drawPicado,step:stepMX,bpm:[104,110,118,126],
    pool:[['salary','ol','mariachi','salary'],['salary','ol','gamer','student','mariachi','kid','tourist'],['salary','ol','gamer','student','mariachi','tourist','kid','panadero','salary','student'],['salary','ol','student']],
@@ -1179,7 +1185,6 @@ const CITIES=[
    arm:{boss:{bare:1,w:[9.5,8],cuff:['#f4efe4',3],acc:null},ol:{w:[6.4,5.2],cuff:null,acc:'gold'}},
    cards:[['student','slap'],['mariachi','walk'],['kid','walk',1.3],['panadero','walk',1.08]],kidCard:'It’s a comic. Slapping costs points',
    prec:{title:'Never slap the bread cyclist',sub:'He’s balancing the whole street’s breakfast',card:'He’s balancing breakfast for the block. It costs two hearts',fly:'bread',cry:'¡NOOO!',pop:'¡Mi pan!',sfx:'plop'},
-      boss:{name:'El Streamer Enmascarado',skin:'#c08355',ko:['¡K.O.!','Stream ended']},granny:{coat:'#2a7f74',say:['¡Oiga!','¡Los niños no!']},
       event:{k:'parade',dur:15,title:'¡Desfile!',sub:'A parade! Keep clear of the band'},boss:{name:'El Streamer Enmascarado',skin:'#c08355',ko:['¡K.O.!','Stream ended'],crew:'student',p2:['¡Colaboración!','Two co-streamers join the live'],p3:['¡Último teléfono!','The Streamer sidesteps at the last moment']},granny:{coat:'#2a7f74',say:['¡Oiga!','¡Los niños no!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say ¡pásele! (“go ahead, after you”).'},
   {id:'nyc',name:'New York',soon:1},{id:'london',name:'London',soon:1},{id:'paris',name:'Paris',soon:1},{id:'lagos',name:'Lagos',soon:1},{id:'cairo',name:'Cairo',soon:1},{id:'mumbai',name:'Mumbai',soon:1},{id:'shanghai',name:'Shanghai',soon:1}];
