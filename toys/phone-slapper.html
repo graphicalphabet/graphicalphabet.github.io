@@ -475,7 +475,7 @@ function drawPerson(p,x,y,k,alpha){
   else if(p.st==='bump'||p.st==='sulk'){ex='shock';}
   else if(p.st==='stare'){ex='stare';ar='side';}
   if(p.flinch>0)ex='shock';
-  const walking=(p.st==='walk'||ty==='boss'&&p.st!=='down')&&!(p.stopT>0)&&ty!=='panadero';
+  const walking=(p.st==='walk'||ty==='boss'&&p.st!=='down')&&!(p.stopT>0)&&!(p.st==='walk'&&p.held)&&ty!=='panadero';
   const step=walking?Math.floor(p.anim*7)%2:0;
   c.save();c.globalAlpha=alpha;c.translate(x,y);c.scale(k,k);
   noSh(()=>{c.fillStyle='rgba(60,30,20,.16)';c.beginPath();if(CITY.sunBehind)c.ellipse(0,7,ty==='boss'?26:18,9,0,0,TAU);else c.ellipse(0,0,ty==='boss'?34:25,4.5,0,0,TAU);c.fill();});
@@ -1094,6 +1094,13 @@ let G=null,BEST=0;const LIGHTS=[];
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
 const glow=()=>{}; // lighting effects removed: mood comes from colour alone
 function newState(mode){const g={mode,t:0,dist:0,lane:1,px:0,peds:[],fly:[],pops:[],bursts:[],bld:{L:[],R:[]},poles:[],lamps:[],strings:[],decals:[],next:1.0,hearts:5,score:0,combo:0,bestCombo:0,bumps:0,wrong:0,ctier:1,slaps:0,dodges:0,perfects:0,inv:0,cool:0,swings:[],shake:0,flash:0,dark:0,wave:0,boss:null,granny:0,seen:{},endT:0,ev:null,evDone:0,conf:[],lu:null,luAt:[rnd(22,34),rnd(92,112)],luGot:0,tilt:0};G=g;cam.x=0;genWorld(g);return g;}
+// walkers ease off behind slower people, and the last of a would-be wall of three holds back, so nobody jumps or freezes mid-stride
+function govern(p,v){const GAP=5.5,vo=q=>q.stopT>0?0:(q.vEff??q.v);let lim=Infinity,side=[];
+  for(const q of G.peds){if(q===p||q.res||q.z>=p.z)continue;const d=p.z-q.z;
+    if(Math.abs(q.tx-p.tx)<.5){if(d<GAP+3)lim=Math.min(lim,vo(q)+(d-GAP)*.9);}
+    else if(d<4.5)side.push(q);}
+  if(new Set(side.map(q=>Math.round(q.tx))).size>=2){const f=side.reduce((a,b)=>a.z>b.z?a:b);lim=Math.min(lim,vo(f)+(p.z-f.z-2.6)*.9);}
+  if(lim<v)v=Math.max(p.z<SPAWNZ-2?0:-1.5,lim);return v;}
 const mult=()=>1+Math.min(4,Math.floor(G.combo/5));
 function baseV(){const w=G.mode==='attract'?0:G.wave;const r=[[2.6,3.4,0,40],[3.6,4.4,40,85],[4.6,5.7,85,130],[3.4,3.4,130,131]][w];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
 function interval(){if(G.mode==='attract')return 1.25;const r=[[1.7,1.3,0,40],[1.3,.95,40,85],[.95,.66,85,130],[2.2,2.2,130,131]][G.wave];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
@@ -1147,7 +1154,7 @@ function slap(){
   const pts=(100+(perfect?50:0))*mult();G.score+=pts;burst(sx,sy,s);pop(sx,sy-s*UNIT*.55,'+'+pts+(perfect?' PERFECT':''),perfect?'#f3d35a':'#fff',perfect?30:26);
   if(perfect)sfx('slap',true);
   tg.ph--;
-  if(tg.ph>0){tg.flinch=.45;tg.z+=1.3;pop(sx,sy-s*UNIT*.95,'Another phone?!','#fff',22);}
+  if(tg.ph>0){tg.flinch=.45;tg.kb=(tg.kb||0)+1.3;pop(sx,sy-s*UNIT*.95,'Another phone?!','#fff',22);}
   else{tg.res=1;tg.st='slap';tg.t=0;tg.tx=exitX(tg);}
 }
 function hitBoss(){
@@ -1239,7 +1246,9 @@ function update(dt){
       if(p.stopT>0){p.stopT-=dt;v=0;}
       // lane-hoppers: one hop early on, up to three later, the last one close enough to catch you out
       if(p.dz.length&&p.z<p.dz[0]){p.dz.shift();const opts=(p.lane===1?[0,2]:[1]).filter(l=>!G.peds.some(q=>!q.res&&q!==p&&q.lane===l&&(q.type==='kid'?q.z>p.z&&q.z<p.z+9:Math.abs(q.z-p.z)<5.5))&&!(l===1&&G.ev&&G.ev.k==='parade'));if(opts.length){p.lane=pick(opts);p.tx=LANES[p.lane];}}
+      if(!p.band)v=govern(p,v);p.vEff=v;if(p.held?v>.4:v<.12)p.held=!p.held; // stand while held up, with a little hysteresis so feet don't flicker
       p.z-=(WALK+v)*dt;p.x+=(p.tx-p.x)*Math.min(1,dt*2.6);
+      if(p.kb>0){const d=Math.min(p.kb,dt*5);p.z+=d;p.kb-=d;} // stagger back over a quarter-second, not in one jump
       if(G.mode==='attract'){if(p.z<6){p.res=1;p.tx=exitX(p);}}
       else if(G.mode==='play'){
         if(Math.abs(p.x-G.px)<.62&&p.z<.55){p.res=1;p.st='bump';p.t=0;p.z+=1;p.tx=exitX(p);if(hurt(1)){G.bumps++;sfx('oof');pop(CX,H*.45,pick(['Oof!','Ouch!','Hey!']),'#f6b3ab',42);}}
@@ -1252,7 +1261,8 @@ function update(dt){
   }
   { // nobody walks hidden right behind someone else in the same lane: they hang back until there's room
     const live=G.peds.filter(p=>!p.res&&!p.band).sort((a,b)=>a.z-b.z),GAP=5.5;
-    for(let i=1;i<live.length;i++){const p=live[i];for(let j=i-1;j>=0;j--){const q=live[j];if(Math.abs(q.tx-p.tx)<.5){if(p.z-q.z<GAP)p.z=q.z+GAP;break;}}
+    for(let i=1;i<live.length;i++){const p=live[i];if(p.z<SPAWNZ-3)continue; // in view, govern() eases people apart instead
+      for(let j=i-1;j>=0;j--){const q=live[j];if(Math.abs(q.tx-p.tx)<.5){if(p.z-q.z<GAP)p.z=q.z+GAP;break;}}
       // and never three abreast: the last of a would-be wall hangs back so one lane always stays open
       const near=G.peds.filter(q=>q!==p&&!q.res&&q.z<=p.z&&p.z-q.z<2.6&&Math.abs(q.tx-p.tx)>.5);
       if(new Set(near.map(q=>Math.round(q.tx))).size>=2)p.z=Math.max(...near.map(q=>q.z))+2.6;}
