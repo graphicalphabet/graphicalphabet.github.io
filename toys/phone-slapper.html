@@ -45,6 +45,8 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
 #tbtns button{width:44px;height:44px;display:grid;place-items:center;padding:0;background-color:var(--paper);background-image:var(--grain)}
 #tbtns button:focus-visible{background-color:var(--yel)}
 #tbtns svg{width:22px;height:22px}
+#evchip{position:fixed;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%) rotate(-1.5deg);pointer-events:none;z-index:3}.evin{background:var(--red);color:#fff;padding:6px 14px 5px;display:flex;gap:10px;align-items:baseline;font-size:16px;white-space:nowrap}.evin span{font:700 13px var(--body);opacity:.9}#evchip.win .evin{background:#2f8f5b}
+@media (max-width:640px){#evchip{top:calc(92px + env(safe-area-inset-top))}}
 #bossbar{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%) rotate(-1deg);pointer-events:none}.bbin{background:var(--indigo);color:#fff;padding:5px 14px 4px;display:flex;gap:10px;align-items:center;font-size:14px;white-space:nowrap}
 #pips{display:flex;gap:4px}
 #pips i{width:10px;height:16px;background:var(--yel);border-radius:2px}
@@ -60,6 +62,7 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
   <div id="prog" aria-label="Progress to the boss"><div id="progt" class="cut"><div id="progf"></div></div><span class="cut">Boss</span></div>
   <div id="sc"><div class="cut hudp"><b id="score">0</b><span id="combo"></span></div></div>
 </div>
+<div id="evchip" hidden><div class="cut evin"><b id="evg"></b><span id="evt"></span></div></div>
 <div id="bossbar" hidden><div class="cut bbin"><span id="bossn">The Ultimate Commuter</span><span id="pips"></span></div></div>
 <div id="tbtns">
   <button id="bmute" class="cut" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="#2a2420" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#2a2420" stroke="none"/><path id="wave1" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/><path id="xmark" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
@@ -1117,6 +1120,8 @@ function govern(p,v){const GAP=5.5,vo=q=>q.stopT>0?0:(q.vEff??q.v);let lim=Infin
   if(new Set(side.map(q=>Math.round(q.tx))).size>=2){const f=side.reduce((a,b)=>a.z>b.z?a:b);lim=Math.min(lim,vo(f)+(p.z-f.z-2.6)*.9);}
   if(lim<v)v=Math.max(p.z<SPAWNZ-2?0:-1.5,lim);return v;}
 const mult=()=>1+Math.min(4,Math.floor(G.combo/5));
+const evOn=k=>G.ev&&G.ev.k===k&&!G.ev.done;
+function evSlap(){const e=G.ev;if(!evOn('scramble'))return;e.n++;if(e.n>=e.goal){e.done=2;G.score+=1000;const mx=hearts.querySelectorAll('svg').length,back=G.hearts<mx;if(back)G.hearts++;sfx('spot');pop(W/2,H*.4,'Crossing cleared! +1,000'+(back?' ♥':''),'#ffe08a',34);}}
 function baseV(){const w=G.mode==='attract'?0:G.wave;const r=[[2.6,3.4,0,40],[3.6,4.4,40,85],[4.6,5.7,85,130],[3.4,3.4,130,131]][w];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
 function interval(){if(G.mode==='attract')return 1.25;const r=[[1.7,1.3,0,40],[1.3,.95,40,85],[.95,.66,85,130],[2.2,2.2,130,131]][G.wave];return lerp(r[0],r[1],clamp((G.t-r[2])/(r[3]-r[2]),0,1));}
 const MXTOP={ol:['#e2654f','#2a9d8f','#d94f8a','#f2b33d','#6a5acd','#f4efe4'],salary:['#cfe0ee','#f1f1ee','#e9d3d8','#d9e6d2']};
@@ -1166,7 +1171,7 @@ function slap(){
   if(T[tg.type].precious){G.wrong++;const pr=CITY.prec;sfx('whoosh');sfx(pr.sfx);tg.res=1;tg.st='stare';tg.t=0;tg.tx=exitX(tg);const[bx,by,bs]=P(tg.x,tg.z,T[tg.type].h*PSC()*.85);for(let k=0;k<5;k++)addFly(bx+rnd(-20,20)*bs,by,bs,pr.fly+(k%2));burst(sx,sy,s,pr.cry);G.cool=.6;hurt(2);G.inv=.9;pop(sx,sy-UNIT*s*.9,pr.pop,'#fff',30);return;}
   sfx('slap',false);sfx('clatter');addFly(sx,sy,s,tg.type==='gamer'?'handheld':'phone');G.cool=.16;
   const perfect=tg.z<1.9;G.combo++;G.slaps++;if(perfect)G.perfects++;G.bestCombo=Math.max(G.bestCombo,G.combo);
-  const pts=(100+(perfect?50:0))*mult();G.score+=pts;burst(sx,sy,s);pop(sx,sy-s*UNIT*.55,'+'+pts+(perfect?' PERFECT':''),perfect?'#f3d35a':'#fff',perfect?30:26);
+  const pts=(100+(perfect?50:0))*mult()*(evOn('parade')?2:1);G.score+=pts;evSlap();burst(sx,sy,s);pop(sx,sy-s*UNIT*.55,'+'+pts+(perfect?' PERFECT':''),perfect?'#f3d35a':'#fff',perfect?30:26);
   if(perfect)sfx('slap',true);
   tg.ph--;
   if(tg.ph>0){tg.flinch=.45;tg.kb=(tg.kb||0)+1.3;pop(sx,sy-s*UNIT*.95,'Another phone?!','#fff',22);}
@@ -1201,7 +1206,7 @@ const CITIES=[
    cards:[['salary','slap'],['ol','walk'],['kid','walk',1.3],['rider','walk',1.25]],kidCard:'It’s a picture book. Slapping costs points',
    prec:{title:'Never slap the bento rider',sub:'Someone’s lunch is in there',card:'Someone’s lunch is in there. It costs two hearts',fly:'bento',cry:'NOOO!',pop:'Someone’s lunch!',sfx:'spill'},
    lamps2:1,propDim:.62,
-   event:{k:'scramble',dur:14,title:'Scramble crossing!',sub:'The lights changed. Everyone’s crossing at once'},boss:{name:'The Ultimate Commuter',skin:'#efc8a4',ko:['K.O.!','Commuter disconnected'],crew:'salary',p2:['Calling in colleagues','Two more commuters join the rush'],p3:['Last phone!','The Commuter sidesteps at the last moment']},granny:{coat:'#6b4a7a',say:['Kora!','こら!']},
+   event:{k:'scramble',dur:14,win:12,goal:8,title:'Scramble crossing!',sub:'Slap 8 before the lights change'},boss:{name:'The Ultimate Commuter',skin:'#efc8a4',ko:['K.O.!','Commuter disconnected'],crew:'salary',p2:['Calling in colleagues','Two more commuters join the rush'],p3:['Last phone!','The Commuter sidesteps at the last moment']},granny:{coat:'#6b4a7a',say:['Kora!','こら!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say お先にどうぞ (osaki ni dōzo, “after you”).'},
   {id:'cdmx',name:'Mexico City',banner:'Ciudad de México',helper:{as:'student',icon:'taxi',title:'Some phones are helping',sub:'Calling a taxi for abuela? Don’t slap',pop:'¡Estaba ayudando!'},addB:addB_mx,bld:drawBld_mx,sign:drawSign_mx,sky:drawSky_mx,lamp:drawTree_mx,string:drawPicado,step:stepMX,bpm:[104,110,118,126],
    pool:[['salary','ol','mariachi','salary'],['salary','ol','gamer','student','mariachi','kid','tourist'],['salary','ol','gamer','student','mariachi','tourist','kid','panadero','salary','student'],['salary','ol','student']],
@@ -1210,7 +1215,7 @@ const CITIES=[
    arm:{boss:{bare:1,w:[9.5,8],cuff:['#f4efe4',3],acc:null},ol:{w:[6.4,5.2],cuff:null,acc:'gold'}},
    cards:[['student','slap'],['mariachi','walk'],['kid','walk',1.3],['panadero','walk',1.08]],kidCard:'It’s a comic. Slapping costs points',
    prec:{title:'Never slap the bread cyclist',sub:'He’s balancing the whole street’s breakfast',card:'He’s balancing breakfast for the block. It costs two hearts',fly:'bread',cry:'¡NOOO!',pop:'¡Mi pan!',sfx:'plop'},
-      event:{k:'parade',dur:15,title:'¡Desfile!',sub:'A parade! Keep clear of the band'},boss:{name:'El Streamer Enmascarado',skin:'#c08355',ko:['¡K.O.!','Stream ended'],crew:'student',p2:['¡Colaboración!','Two co-streamers join the live'],p3:['¡Último teléfono!','The Streamer sidesteps at the last moment']},granny:{coat:'#2a7f74',say:['¡Oiga!','¡Los niños no!']},
+      event:{k:'parade',dur:15,win:12,title:'¡Desfile!',sub:'Everyone’s filming it. Slaps score double'},boss:{name:'El Streamer Enmascarado',skin:'#c08355',ko:['¡K.O.!','Stream ended'],crew:'student',p2:['¡Colaboración!','Two co-streamers join the live'],p3:['¡Último teléfono!','The Streamer sidesteps at the last moment']},granny:{coat:'#2a7f74',say:['¡Oiga!','¡Los niños no!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say ¡pásele! (“go ahead, after you”).'},
   {id:'nyc',name:'New York',soon:1},{id:'london',name:'London',soon:1},{id:'paris',name:'Paris',soon:1},{id:'lagos',name:'Lagos',soon:1},{id:'cairo',name:'Cairo',soon:1},{id:'mumbai',name:'Mumbai',soon:1},{id:'shanghai',name:'Shanghai',soon:1}];
 const BUILT=CITIES.filter(x=>!x.soon).length;
@@ -1243,8 +1248,10 @@ function update(dt){
   if(G.mode==='play'){
     const w=G.t<40?0:G.t<85?1:G.t<BOSS_AT?2:3;
     if(w!==G.wave){G.wave=w;if(w===1)banner('Wave 2','Watch for lane-hoppers');if(w===2)banner('Wave 3','Rush hour!');if(w===3)startBoss();}
-    if(!G.evDone&&G.t>=60&&CITY.event){G.evDone=1;const e=CITY.event;G.ev={k:e.k,t:0,dur:e.dur,d0:G.dist,nb:0};hard(e.title,e.sub);sfx(e.k);}
-    if(G.ev){G.ev.t+=dt;if(G.ev.t>G.ev.dur)G.ev=null;}
+    if(!G.evDone&&G.t>=60&&CITY.event){G.evDone=1;const e=CITY.event;G.ev={k:e.k,t:0,dur:e.dur,win:e.win,goal:e.goal||0,n:0,done:0,d0:G.dist,nb:0};hard(e.title,e.sub);sfx(e.k);}
+    if(G.ev){const e=G.ev;e.t+=dt;
+      if(!e.done&&e.t>=e.win){e.done=1;if(e.k==='scramble')pop(W/2,H*.42,'Lights changed · '+e.n+'/'+e.goal,'#fff',28);else pop(W/2,H*.42,'Parade’s over · back to normal','#fff',26);}
+      if(e.t>e.dur)G.ev=null;}
     if(!G.lu&&G.luAt.length&&G.t>=G.luAt[0]&&!G.boss&&CITY.lookup){G.luAt.shift();G.lu={k:CITY.lookup,t:0,d0:G.dist,side:pick([-1,1]),got:0,hint:!G.seen.lu};G.seen.lu=1;sfx('lu');}
   }
   if(G.lu){G.lu.t+=dt;if(G.lu.t>(G.lu.got?G.lu.got+1.6:G.lu.k==='cat'?9:9))G.lu=null;}
@@ -1252,7 +1259,7 @@ function update(dt){
     if(Math.random()<dt*28)G.conf.push({x:Math.random()*W,y:-10,vx:rnd(-30,30),vy:rnd(70,140),r:Math.random()*6,vr:rnd(-6,6),c:pick(['#e6457a','#f4a62a','#2aa79b','#7a5cc4','#f6efe0']),sz:rnd(5,9)});}
   for(const f of G.conf){f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;}G.conf=G.conf.filter(f=>f.y<H+20);
   G.next-=dt;
-  if(G.next<=0&&(G.mode==='play'||G.mode==='attract')){if(!G.boss||G.boss.z>12)spawn();G.next=interval()*(G.ev&&G.ev.k==='scramble'&&G.ev.t<G.ev.dur-2?.55:1);}
+  if(G.next<=0&&(G.mode==='play'||G.mode==='attract')){if(!G.boss||G.boss.z>12)spawn();G.next=interval()*(G.ev&&G.ev.t<G.ev.win?(G.ev.k==='scramble'?.55:.7):1);}
   for(const p of G.peds){
     p.anim+=dt;p.t+=dt;if(p.flinch>0)p.flinch-=dt;
     if(!p.res){
@@ -1459,6 +1466,9 @@ hearts.innerHTML=HEART.repeat(5);
 const pips=$('pips');for(let i=0;i<4;i++)pips.appendChild(document.createElement('i'));
 let hudKey='';
 function hud(){
+  const e=G.ev,ec=$('evchip'),showE=!!(e&&G.mode==='play'&&(!e.done||e.done===2&&e.t<e.win));ec.hidden=!showE;
+  if(showE){ec.classList.toggle('win',e.done===2);const left=Math.max(0,Math.ceil(e.win-e.t))+'s';
+    $('evg').textContent=e.k==='scramble'?(e.done===2?'Cleared!':'Slap '+e.n+'/'+e.goal):'Slaps ×2';$('evt').textContent=e.done===2?'+1,000':left;}
   const k=[G.score,G.combo,G.hearts,Math.floor(G.t*4),G.boss?G.boss.dev:-1].join();if(k===hudKey)return;hudKey=k;
   $('score').textContent=G.score.toLocaleString('en-GB');
   {const cb=$('combo'),m=mult();cb.textContent=G.combo>=5?'×'+m+' · '+G.combo:'';cb.dataset.t=G.combo>=5?m:0;}
@@ -1468,8 +1478,8 @@ function hud(){
 }
 function banner(a,b){const el=$('banner');const bt=$('bant');bt.childNodes.forEach(n=>{if(n.nodeType===3)n.remove();});bt.append(a);const sp=$('bans');sp.childNodes.forEach(n=>{if(n.nodeType===3)n.remove();});sp.append(b||'');sp.hidden=!b;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
 function show(id){for(const s of['title','pausem','over','clear'])$(s).hidden=s!==id;if(id)requestAnimationFrame(()=>cutAll($(id)));}
-function startGame(){au();newState('play');show(null);$('prog').style.visibility='';$('hud').hidden=false;$('bossbar').hidden=true;$('bpause').hidden=false;hudKey='';banner(CITY.banner,CITY.preview?'Preview · Slap phones. Dodge people.':'Slap phones. Dodge people.');mus.on=true;mus.step=0;mus.next=0;last=performance.now();}
-function toTitle(){newState('attract');setCity(CITIES.indexOf(CITY));show('title');$('hud').hidden=true;$('bossbar').hidden=true;$('bpause').hidden=true;$('best').textContent=BEST.toLocaleString('en-GB');mus.on=false;}
+function startGame(){fanStop();au();newState('play');show(null);$('prog').style.visibility='';$('hud').hidden=false;$('bossbar').hidden=true;$('bpause').hidden=false;hudKey='';banner(CITY.banner,CITY.preview?'Preview · Slap phones. Dodge people.':'Slap phones. Dodge people.');mus.on=true;mus.step=0;mus.next=0;last=performance.now();}
+function toTitle(){fanStop();$('evchip').hidden=true;newState('attract');setCity(CITIES.indexOf(CITY));show('title');$('hud').hidden=true;$('bossbar').hidden=true;$('bpause').hidden=true;$('best').textContent=BEST.toLocaleString('en-GB');mus.on=false;}
 function pauseGame(){if(!G||G.mode!=='play')return;G.mode='pause';mus.on=false;show('pausem');$('bresume').focus();}
 function resume(){if(G.mode!=='pause')return;au();G.mode='play';mus.on=true;show(null);last=performance.now();}
 function finish(win){
@@ -1484,7 +1494,7 @@ function finish(win){
   $(p+'score').textContent=fmt(G.score);$(p+'best').textContent=fmt(BEST);$(p+'new').hidden=!isNew;
   $(p+'stats').innerHTML=[['Slaps',G.slaps],['Dodges',G.dodges],['Perfect',G.perfects],['Best combo',G.bestCombo]].map(([l,v])=>`<div class="cut"><b>${v}</b><span>${l}</span></div>`).join('');
   cutAll($(p+'stats'));
-  show(win?'clear':'over');$(win?'bagain2':'bagain').focus();
+  $('evchip').hidden=true;show(win?'clear':'over');$(win?'bagain2':'bagain').focus();
 }
 function setMute(m){muted=m;try{localStorage.setItem('ps.muted',m?'1':'0');}catch(e){}if(MG)MG.gain.value=m?0:.9;$('wave1').style.display=m?'none':'';$('xmark').style.display=m?'':'none';$('bmute').setAttribute('aria-label',m?'Turn sound on':'Mute sound');}
 
