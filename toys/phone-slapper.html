@@ -470,6 +470,7 @@ function drawPerson(p,x,y,k,alpha){
   let ex='down',ar='phone';
   if(ty==='rider'||ty==='panadero'){ex=p.st==='stare'?'astound':p.st==='walk'?'up':'shock';ar=p.st==='stare'?'empty':ty==='rider'?'tower':'bike';}
   else if(ty==='boss'){ex=p.st==='walk'?'up':p.st==='down'?'astound':'shock';ar=p.st==='down'?'empty':'up';}
+  else if(p.band){ex=p.st==='bump'?'shock':'up';ar='up';}
   else if(p.st==='slap'){ex='astound';ar='empty';}
   else if(p.st==='bump'||p.st==='sulk'){ex='shock';}
   else if(p.st==='stare'){ex='stare';ar='side';}
@@ -833,6 +834,8 @@ const SFX={
   // granny's "tut tut"
   combo(t){const n=AC.currentTime,b=[523,587,659,784,880][Math.min(4,(t||2)-1)];[1,1.25,1.5,2].forEach((m,i)=>tone(n+i*.055,'p25',b*m,0,.09,.16,.004));tone(n+.22,'triangle',b*2,0,.22,.12,.005);},
   cbreak(){const n=AC.currentTime;tone(n,'triangle',660,330,.28,.14,.005);tone(n+.05,'p25',494,247,.24,.07,.005);},
+  scramble(){const t=AC.currentTime;for(let k=0;k<3;k++){const d=t+k*.42;tone(d,'sine',2600,3300,.07,.07,.003);tone(d+.1,'sine',2600,3300,.07,.07,.003);}}, // Tokyo's 'piyo piyo' crossing chirp
+  parade(){const t=AC.currentTime;[0,4,7,12,7,12].forEach((n,i)=>{tone(t+i*.11,'sawtooth',392*2**(n/12),0,.12,.05,.01);tone(t+i*.11,'p25',392*2**(n/12),0,.1,.05,.006);});for(let i=0;i<4;i++)taiko(t+i*.22,.4);},
   oops(){const n=AC.currentTime;tone(n,'triangle',520,390,.14,.18,.005);tone(n+.15,'triangle',440,300,.22,.16,.005);},
   tsk(){const t=AC.currentTime;for(const d of[0,.16]){noise(t+d,.018,'bandpass',3200,3,.6);noise(t+d+.03,.015,'bandpass',2600,3,.4);}tone(t+.34,'triangle',420,330,.2,.2);},
   boss(){const t=AC.currentTime;for(let i=0;i<8;i++)taiko(t+i*.07,.5+i*.05);gong(t+.6,.5);[0,5,7,12].forEach((n,i)=>tone(t+.6+i*.1,'p25',293.66*2**(n/12),0,.16,.09));},
@@ -1098,6 +1101,7 @@ function spawn(){
   const busy=new Set(G.peds.filter(p=>!p.res&&p.z>SPAWNZ-5).map(p=>p.lane));
   let free=[0,1,2].filter(l=>!busy.has(l));
   if(G.boss&&G.boss.st==='walk')free=free.filter(l=>l!==G.boss.lane);
+  if(G.ev&&G.ev.k==='parade')free=free.filter(l=>l!==1); // the band has the middle of the street
   let n=(w>=1&&type!=='kid'&&!T[type].precious&&Math.random()<(w===1?.18:.28))?2:1;
   n=Math.min(n,free.length,2-busy.size);if(n<=0)return;
   // a kid is short enough to hide behind anyone ahead in the same lane, so give kids a clear lane
@@ -1124,7 +1128,7 @@ function hurt(n){if(G.inv>0&&n<2)return false;G.hearts=Math.max(0,G.hearts-n);G.
 function move(d){const nl=clamp(G.lane+d,0,2);if(nl!==G.lane){G.lane=nl;sfx('move');}}
 function slap(){
   if(G.mode!=='play'||G.cool>0)return;
-  const tg=G.peds.filter(p=>!p.res&&Math.abs(p.x-G.px)<.6&&p.z>.3&&p.z<4.3).sort((a,b)=>a.z-b.z)[0];
+  const tg=G.peds.filter(p=>!p.res&&!p.band&&Math.abs(p.x-G.px)<.6&&p.z>.3&&p.z<4.3).sort((a,b)=>a.z-b.z)[0];
   const b=G.boss,bossOK=b&&b.st==='walk'&&Math.abs(b.x-G.px)<.7&&b.z>.4&&b.z<4.8;
   if(bossOK&&(!tg||b.z<=tg.z)){hitBoss();return;}
   if(!tg){const r=P(G.px,1.6,1.1);startSwing(r[0],r[1]);G.cool=.4;sfx('whoosh');G.combo=0;return;}
@@ -1167,7 +1171,6 @@ const CITIES=[
    cards:[['salary','slap'],['ol','walk'],['kid','walk',1.3],['rider','walk',1.25]],kidCard:'It’s a picture book. Slapping costs points',
    prec:{title:'Never slap the bento rider',sub:'Someone’s lunch is in there',card:'Someone’s lunch is in there. It costs two hearts',fly:'bento',cry:'NOOO!',pop:'Someone’s lunch!',sfx:'spill'},
    lamps2:1,propDim:.62,
-   boss:{name:'The Ultimate Commuter',skin:'#efc8a4',ko:['K.O.!','Commuter disconnected']},granny:{coat:'#6b4a7a',say:['Kora!','こら!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say お先にどうぞ (osaki ni dōzo, “after you”).'},
   {id:'cdmx',name:'Mexico City',banner:'Ciudad de México',helper:{as:'student',icon:'rec',title:'Some phones are helping',sub:'Filming the band for a friend? Don’t slap',pop:'¡Estaba grabando!'},addB:addB_mx,bld:drawBld_mx,sign:drawSign_mx,sky:drawSky_mx,lamp:drawTree_mx,string:drawPicado,step:stepMX,bpm:[104,110,118,126],
    pool:[['salary','ol','mariachi','salary'],['salary','ol','gamer','student','mariachi','kid','tourist'],['salary','ol','gamer','student','mariachi','tourist','kid','panadero','salary','student'],['salary','ol','student']],
@@ -1177,6 +1180,7 @@ const CITIES=[
    cards:[['student','slap'],['mariachi','walk'],['kid','walk',1.3],['panadero','walk',1.08]],kidCard:'It’s a comic. Slapping costs points',
    prec:{title:'Never slap the bread cyclist',sub:'He’s balancing the whole street’s breakfast',card:'He’s balancing breakfast for the block. It costs two hearts',fly:'bread',cry:'¡NOOO!',pop:'¡Mi pan!',sfx:'plop'},
       boss:{name:'El Streamer Enmascarado',skin:'#c08355',ko:['¡K.O.!','Stream ended']},granny:{coat:'#2a7f74',say:['¡Oiga!','¡Los niños no!']},
+      event:{k:'parade',dur:15,title:'¡Desfile!',sub:'A parade! Keep clear of the band'},boss:{name:'El Streamer Enmascarado',skin:'#c08355',ko:['¡K.O.!','Stream ended'],crew:'student',p2:['¡Colaboración!','Two co-streamers join the live'],p3:['¡Último teléfono!','The Streamer sidesteps at the last moment']},granny:{coat:'#2a7f74',say:['¡Oiga!','¡Los niños no!']},
    thanks:'Slap phones in games, never in life. Out there, smile and say ¡pásele! (“go ahead, after you”).'},
   {id:'nyc',name:'New York',soon:1},{id:'london',name:'London',soon:1},{id:'paris',name:'Paris',soon:1},{id:'lagos',name:'Lagos',soon:1},{id:'cairo',name:'Cairo',soon:1},{id:'mumbai',name:'Mumbai',soon:1},{id:'shanghai',name:'Shanghai',soon:1}];
 const BUILT=CITIES.filter(x=>!x.soon).length;
@@ -1209,9 +1213,14 @@ function update(dt){
   if(G.mode==='play'){
     const w=G.t<40?0:G.t<85?1:G.t<BOSS_AT?2:3;
     if(w!==G.wave){G.wave=w;if(w===1)banner('Wave 2','Watch for lane-hoppers');if(w===2)banner('Wave 3','Rush hour!');if(w===3)startBoss();}
+    if(!G.evDone&&G.t>=60&&CITY.event){G.evDone=1;const e=CITY.event;G.ev={k:e.k,t:0,dur:e.dur,d0:G.dist,nb:0};hard(e.title,e.sub);sfx(e.k);}
+    if(G.ev){G.ev.t+=dt;if(G.ev.t>G.ev.dur)G.ev=null;}
   }
+  if(G.ev&&G.ev.k==='parade'){G.ev.nb-=dt;if(G.ev.nb<=0&&G.ev.t<G.ev.dur-3){G.ev.nb=1.25;const q=mkPed('mariachi',1);q.band=1;q.dz=[];q.stopAt=-1;q.v=baseV()*.55;G.peds.push(q);}
+    if(Math.random()<dt*28)G.conf.push({x:Math.random()*W,y:-10,vx:rnd(-30,30),vy:rnd(70,140),r:Math.random()*6,vr:rnd(-6,6),c:pick(['#e6457a','#f4a62a','#2aa79b','#7a5cc4','#f6efe0']),sz:rnd(5,9)});}
+  for(const f of G.conf){f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=f.vr*dt;}G.conf=G.conf.filter(f=>f.y<H+20);
   G.next-=dt;
-  if(G.next<=0&&(G.mode==='play'||G.mode==='attract')){if(!G.boss||G.boss.z>12)spawn();G.next=interval();}
+  if(G.next<=0&&(G.mode==='play'||G.mode==='attract')){if(!G.boss||G.boss.z>12)spawn();G.next=interval()*(G.ev&&G.ev.k==='scramble'&&G.ev.t<G.ev.dur-2?.55:1);}
   for(const p of G.peds){
     p.anim+=dt;p.t+=dt;if(p.flinch>0)p.flinch-=dt;
     if(!p.res){
@@ -1219,7 +1228,7 @@ function update(dt){
       if(p.stopAt>0&&p.z<p.stopAt){p.stopT=rnd(.7,1.1);p.stopAt=-1;}
       if(p.stopT>0){p.stopT-=dt;v=0;}
       // lane-hoppers: one hop early on, up to three later, the last one close enough to catch you out
-      if(p.dz.length&&p.z<p.dz[0]){p.dz.shift();const opts=(p.lane===1?[0,2]:[1]).filter(l=>!G.peds.some(q=>q.type==='kid'&&!q.res&&q.lane===l&&q.z>p.z&&q.z<p.z+9));if(opts.length){p.lane=pick(opts);p.tx=LANES[p.lane];}}
+      if(p.dz.length&&p.z<p.dz[0]){p.dz.shift();const opts=(p.lane===1?[0,2]:[1]).filter(l=>!G.peds.some(q=>!q.res&&q!==p&&q.lane===l&&(q.type==='kid'?q.z>p.z&&q.z<p.z+9:Math.abs(q.z-p.z)<5.5))&&!(l===1&&G.ev&&G.ev.k==='parade'));if(opts.length){p.lane=pick(opts);p.tx=LANES[p.lane];}}
       p.z-=(WALK+v)*dt;p.x+=(p.tx-p.x)*Math.min(1,dt*2.6);
       if(G.mode==='attract'){if(p.z<6){p.res=1;p.tx=exitX(p);}}
       else if(G.mode==='play'){
@@ -1289,10 +1298,17 @@ function drawGranny(){
   c.fillStyle='#2a2420';c.font=`22px ${FONT}`;c.__k=1;c.textAlign='center';c.textBaseline='middle';c.fillText(CITY.granny.say[0],10,-135);c.fillText(CITY.granny.say[1],10,-108);
   c.restore();
 }
+// ---- street events and look-up moments
+function drawEvFloor(){const e=G.ev;if(!e||e.k!=='scramble')return;
+  const zs=17-(G.dist-e.d0),a=Math.min(1,e.t*1.2);
+  c.save();c.globalAlpha=a;c.fillStyle='#f2ecdf';
+  for(let x=-1.85;x<1.9;x+=.5){const z0=Math.max(zs,-2.3),z1=Math.min(zs+12,ZF);if(z1<=z0)continue;
+    const q=[P(x,z0),P(x+.27,z0),P(x+.27,z1),P(x,z1)];c.beginPath();c.moveTo(q[0][0],q[0][1]);for(const v of q)c.lineTo(v[0],v[1]);c.closePath();c.fill();}
+  c.restore();}
 function render(){
   c=ctx;c.fillStyle='#cfe1e6';c.fillRect(0,0,W,H);c.save();
   if(G.shake>0)c.translate((Math.random()-.5)*G.shake*30,(Math.random()-.5)*G.shake*30);
-  LIGHTS.length=0;CITY.sky();drawFloor();
+  LIGHTS.length=0;CITY.sky();drawFloor();drawEvFloor();
   const mx=CITY.id==='cdmx',NL=0,lay=z=>{if(!NL)return 0;const t=clamp((z-(mx?4:2))/(mx?24:28),0,1);return Math.min(NL-1,Math.floor(t*NL));};
   const zB=k=>(mx?4:2)+k*(mx?24:28)/NL;
   let CUR=0;const inL=z=>lay(z)===CUR,main=c;
@@ -1326,6 +1342,7 @@ function render(){
       if(k===2)a=clamp((SPAWNZ+2-o.z)/3,0,1)*(o.st==='down'?clamp(1-(o.t-.6)/.6,0,1):1);if(a>.01){drawPerson(o,x,y,kk,a);if(o.helper&&!o.res)helpBadge(x,y-kk*(V2?122:112),kk,a,o.anim);}}
   })();
   LAYER_END();}
+  drawConf();
   for(const f of G.fly){c.save();c.translate(f.x,f.y);c.rotate(f.r);shd(f.vr*7,3,2);
     if(f.kind.startsWith('bread')){if(f.kind==='bread0'){fE(0,0,f.sz*.55,f.sz*.42,'#e2b06a',3,.06);c.shadowColor='transparent';fE(0,-f.sz*.1,f.sz*.5,f.sz*.32,'#f2c7d4',4,.06);}else fE(0,0,f.sz*.62,f.sz*.3,'#d39a55',5,.08);}
     else if(f.kind.startsWith('bento')){const w=f.sz*1.2,h=f.sz*.55;fillS([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],f.kind==='bento1'?'#2a2420':'#a8332a',7,.4,2);c.shadowColor='transparent';c.fillStyle='#d9b04a';c.fillRect(-w/2,-h*.08,w,h*.16);}
