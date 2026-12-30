@@ -648,7 +648,7 @@ function drawBld(b,X,dir){
   const pts=[P(X,a2),P(X,e2),...top.reverse()];
   shd(sd+1,1.6);roughS(pts,sd+1,amp(sA),pts.map((_,i)=>i===1?3:i>1?2:1));c.fillStyle=b.col;c.fill();grainOver(sd,.6);if(V3)bands3(X,a2,e2,b.h-(b.step?b.stepH:0));
   if(b.tank&&b.h>6){const z1=a+b.len*.55,z2=a+b.len*.75;if(z1>a2&&z2<e2){shd(sd+2,1.5);fillS(fq(X,z1,z2,b.h,b.h+.9),'#5f6280',sd+9,amp(sOf(z1))*.5,2);}}
-  c.shadowColor='transparent';c.fillStyle='rgba(20,15,40,.12)';for(const[u,v]of b.stain){const z=a+u*b.len;if(z<a2||z>e2)continue;const[x,y,s]=P(X,z,v*b.h);c.beginPath();c.ellipse(x,y,UNIT*s*.4*Math.abs(sOf(z)),UNIT*s*.6,0,0,TAU);c.fill();}
+  c.shadowColor='transparent';c.fillStyle='rgba(20,15,40,.12)';if(!V3)for(const[u,v]of b.stain){const z=a+u*b.len;if(z<a2||z>e2)continue;const[x,y,s]=P(X,z,v*b.h);c.beginPath();c.ellipse(x,y,UNIT*s*.4*Math.abs(sOf(z)),UNIT*s*.6,0,0,TAU);c.fill();}
   // ground floor
   if(near)shd(sd+3,1.2);
   fillS(fq(X,a2,e2,.1,1.2),b.shop,sd+2,amp(sA)*.3,2);
@@ -917,7 +917,7 @@ function drawBld_mx(b,X,dir){
   if(b.tank){const z1=a+b.len*b.tz,z2=z1+.55;if(z1>a2&&z2<e2){shd(sd+2,1.4);fillS(fq(X,z1,z2,b.h,b.h+.72),'#2b2b2e',sd+9,amp(sOf(z1))*.4,2);c.shadowColor='transparent';fillS(fq(X,z1,z2,b.h+.6,b.h+.72),'#4a4a50',sd+10,0,1);}}
   c.shadowColor='transparent';
   fillS(fq(X,a2,e2,b.h-.22,b.h),b.trim,sd+3,amp(sA)*.3,3);
-  c.fillStyle='rgba(40,30,20,.07)';for(const[u,v]of b.stain){const z=a+u*b.len;if(z<a2||z>e2)continue;const[x,y,s]=P(X,z,v*b.h);c.beginPath();c.ellipse(x,y,UNIT*s*.4*Math.abs(sOf(z)),UNIT*s*.6,0,0,TAU);c.fill();}
+  c.fillStyle='rgba(40,30,20,.07)';if(!V3)for(const[u,v]of b.stain){const z=a+u*b.len;if(z<a2||z>e2)continue;const[x,y,s]=P(X,z,v*b.h);c.beginPath();c.ellipse(x,y,UNIT*s*.4*Math.abs(sOf(z)),UNIT*s*.6,0,0,TAU);c.fill();}
   // ground floor: open shop, rolled-down shutter, or a street stall under a tarp
   if(near)shd(sd+3,1.2);
   fillS(fq(X,a2,e2,1.6,2.04),b.rot[1],sd+4,amp(sA)*.3,3);
