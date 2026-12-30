@@ -1015,10 +1015,13 @@ function drawSky_mx(){
 function manhole(x,y,rx,sq,sd){ // each city's own cast-iron cover: sakura for Tokyo, a sun and stepped fret for Mexico City
   if(rx<1.5)return;c.save();c.translate(x,y);c.scale(1,sq);c.rotate(sd);c.shadowColor='transparent';
   const disc=(r,col)=>{c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,TAU);c.fill();};
-  if(CITY.id==='tokyo'){disc(rx,'#5f5b6e');disc(rx*.86,'#77728a');
-    const fl=(fx,fy,fr,col)=>{c.fillStyle=col;for(let k=0;k<5;k++){const a=k/5*TAU;c.beginPath();c.ellipse(fx+Math.cos(a)*fr*.55,fy+Math.sin(a)*fr*.55,fr*.48,fr*.32,a,0,TAU);c.fill();}c.fillStyle='#f3d35a';c.beginPath();c.arc(fx,fy,fr*.2,0,TAU);c.fill();};
-    if(rx>4){for(let k=0;k<6;k++){const a=k/6*TAU;fl(Math.cos(a)*rx*.55,Math.sin(a)*rx*.55,rx*.22,'#e9a3b8');}fl(0,0,rx*.3,'#f6c6d4');}
-    else disc(rx*.4,'#e9a3b8');}
+  if(CITY.id==='tokyo'){disc(rx,'#5f5b6e');disc(rx*.88,'#77728a');
+    // one large blossom: five notched petals, a darker heart and stamens
+    const petal=(R,col)=>{c.fillStyle=col;for(let k=0;k<5;k++){c.save();c.rotate(k/5*TAU);c.beginPath();c.moveTo(0,0);
+      c.bezierCurveTo(-R*.42,-R*.18,-R*.5,-R*.78,-R*.2,-R*.98);c.lineTo(0,-R*.84);c.lineTo(R*.2,-R*.98);c.bezierCurveTo(R*.5,-R*.78,R*.42,-R*.18,0,0);c.fill();c.restore();}};
+    petal(rx*.8,'#e9a3b8');if(rx>4){petal(rx*.38,'#d97a98');
+      c.strokeStyle='#d97a98';c.lineWidth=Math.max(.6,rx*.025);c.fillStyle='#f3d35a';for(let k=0;k<10;k++){const a=k/10*TAU+.3,l=rx*(k%2?.3:.38);c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(a)*l,-Math.cos(a)*l);c.stroke();c.beginPath();c.arc(Math.sin(a)*l,-Math.cos(a)*l,rx*.04,0,TAU);c.fill();}}
+    disc(rx*.08,'#f3d35a');}
   else{disc(rx,'#6b6155');disc(rx*.9,'#8a7f6f');
     if(rx>4){c.fillStyle='#6b6155';const n=16;for(let k=0;k<n;k++){c.save();c.rotate(k/n*TAU);const w=rx*.16,h=rx*.11,y0=-rx*.86;c.fillRect(-w/2,y0,w,h*.45);c.fillRect(k%2?-w/2:0,y0,w/2,h);c.restore();}} // stepped fret
     disc(rx*.56,'#6b6155');c.fillStyle='#c99a4e';
