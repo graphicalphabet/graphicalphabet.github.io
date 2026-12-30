@@ -84,8 +84,12 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
 .stamps[hidden]{display:none}.stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:0 auto 10px}
 .stamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:46px;border-radius:47% 53% 50% 48%/52% 46% 54% 49%;border:2.6px solid var(--c);border-left-width:1.8px;border-bottom-width:3.2px;box-shadow:inset 0 0 0 2.5px transparent,inset 0 0 0 3.8px var(--c);color:var(--c);transform:rotate(var(--r));opacity:.82;line-height:1;mix-blend-mode:multiply;-webkit-mask-image:var(--ink);mask-image:var(--ink);-webkit-mask-size:70px;mask-size:70px;-webkit-mask-position:var(--mp,0 0);mask-position:var(--mp,0 0)}.stamp b{font-size:13px}.stamp small{font-size:6.5px;letter-spacing:.04em;text-transform:uppercase;margin-top:2px;font-family:var(--body);font-weight:700}
 
-.stars{display:flex;justify-content:center;gap:14px;margin:2px 0 6px}.star{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-family:var(--body);opacity:.5}.star b,.sp{display:block;width:42px;height:40px;background:#cfc6b4;clip-path:polygon(50% 0,62% 36%,100% 37%,69% 59%,81% 100%,50% 76%,19% 100%,31% 59%,0 37%,38% 36%)}.star.on{opacity:1}.star.on b{background:linear-gradient(100deg,#f0c75a 50%,#d9a33a 50%);animation:stpop .45s cubic-bezier(.3,1.6,.5,1) var(--d) both}
+.stars{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}.star{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.15;text-align:center;font-family:var(--body);opacity:.5}.star b,.sp{display:block;width:42px;height:40px;background:#cfc6b4;clip-path:polygon(50% 0,62% 36%,100% 37%,69% 59%,81% 100%,50% 76%,19% 100%,31% 59%,0 37%,38% 36%)}.star.on{opacity:1}.star.on b{background:linear-gradient(100deg,#f0c75a 50%,#d9a33a 50%);animation:stpop .45s cubic-bezier(.3,1.6,.5,1) both}
 .cities small.st{display:flex;gap:1px;justify-content:center;margin-top:2px}.sp{display:inline-block;width:10px;height:9.5px;background:rgba(0,0,0,.18)}.sp.on{background:#e0a21b}.cities button[aria-pressed=true] .sp.on{background:var(--yel)}.cities button[aria-pressed=true] .sp{background:rgba(255,255,255,.3)}
+#clear .card{position:relative}.star{position:relative}.star .nw{position:absolute;top:-6px;right:12px;font:700 10px/1 var(--body);font-style:normal;background:var(--red);color:#fff;padding:3px 5px 2px;transform:rotate(8deg);animation:stpop .35s cubic-bezier(.3,1.6,.5,1) .15s both}
+#cstamp{position:absolute;top:-18px;right:-12px;width:64px;height:64px;z-index:2;animation:slam .42s cubic-bezier(.2,1.4,.5,1) both}#cstamp b{font-size:18px}#cstamp small{font-size:7.5px}.stamp.fresh{animation:slam .42s cubic-bezier(.2,1.4,.5,1) .5s both}
+@keyframes slam{0%{transform:scale(2.4) rotate(calc(var(--r) - 18deg));opacity:0}60%{opacity:.9}100%{transform:scale(1) rotate(var(--r));opacity:.82}}
+@media (prefers-reduced-motion:reduce){#cstamp,.stamp.fresh,.star .nw{animation:none}}
 @keyframes stpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}@media (prefers-reduced-motion:reduce){.star.on b{animation:none}}
 @media (max-width:480px){.cities{gap:4px}.cities button{font-size:12px;padding:5px 7px 4px;min-height:34px}}
 .cities small{display:block;font:600 11px/1.2 var(--body);opacity:.85;margin-top:2px}
@@ -154,6 +158,7 @@ cut-bg,cut-sh{position:absolute;inset:0;z-index:-1;pointer-events:none;display:b
   <div class="card paper cut">
     <h2 id="ctitle">Tokyo cleared!</h2>
     <div class="stars" id="cstars" role="img"></div>
+    <span id="cstamp" class="stamp big" hidden aria-hidden="true"><b></b><small></small></span>
     <div class="big" id="cscore">0</div>
     <p class="meta" style="margin:0 0 4px">Best: <span id="cbest">0</span> <span id="cnew" class="new" hidden>New best!</span></p>
     <div class="stats" id="cstats"></div>
@@ -842,6 +847,9 @@ const SFX={
   parade(){const t=AC.currentTime;[0,4,7,12,7,12].forEach((n,i)=>{tone(t+i*.11,'sawtooth',392*2**(n/12),0,.12,.05,.01);tone(t+i*.11,'p25',392*2**(n/12),0,.1,.05,.006);});for(let i=0;i<4;i++)taiko(t+i*.22,.4);},
   lu(){const t=AC.currentTime;tone(t,'sine',1568,0,.5,.06,.004);tone(t+.14,'sine',2093,0,.6,.05,.004);},
   spot(){const t=AC.currentTime;[0,4,7,12,16].forEach((n,i)=>tone(t+i*.05,'triangle',784*2**(n/12),0,.18,.11,.004));tone(t+.28,'sine',3136,0,.5,.05,.004);},
+  star(i){const t=AC.currentTime,f=[1047,1319,1568][i]||1568;tone(t,'triangle',f,0,.32,.13,.004);tone(t+.04,'sine',f*2,0,.3,.06,.004);tone(t+.08,'sine',f*3,0,.25,.03,.004);
+    if(i===2)[0,4,7,12].forEach((n,k)=>tone(t+.22+k*.07,'triangle',523*2**(n/12),0,.4,.1,.006));},
+  stamp(){const t=AC.currentTime;taiko(t,.8);tone(t,'square',140,60,.09,.12,.002);tone(t+.02,'triangle',90,40,.15,.14,.002);},
   oops(){const n=AC.currentTime;tone(n,'triangle',520,390,.14,.18,.005);tone(n+.15,'triangle',440,300,.22,.16,.005);},
   tsk(){const t=AC.currentTime;for(const d of[0,.16]){noise(t+d,.018,'bandpass',3200,3,.6);noise(t+d+.03,.015,'bandpass',2600,3,.4);}tone(t+.34,'triangle',420,330,.2,.2);},
   boss(){const t=AC.currentTime;for(let i=0;i<8;i++)taiko(t+i*.07,.5+i*.05);gong(t+.6,.5);[0,5,7,12].forEach((n,i)=>tone(t+.6+i*.1,'p25',293.66*2**(n/12),0,.16,.09));},
@@ -1229,7 +1237,7 @@ const STAMP={tokyo:['#c23a2b','TYO'],cdmx:['#2a9d8f','MEX'],nyc:['#26305a','NYC'
   for(let i=0;i<520;i++){g.globalAlpha=Math.random()*.7;g.beginPath();g.arc(Math.random()*140,Math.random()*140,Math.random()*1.6+.3,0,6.3);g.fill();}
   for(let i=0;i<6;i++){g.globalAlpha=.35;g.beginPath();g.ellipse(Math.random()*140,Math.random()*140,Math.random()*14+6,Math.random()*4+2,Math.random()*3,0,6.3);g.fill();}
   document.documentElement.style.setProperty('--ink',`url(${cv.toDataURL()})`);})();
-function stamps(){const got=CITIES.filter(x=>starsOf(x.id)>0);const el=$('stamps');el.hidden=!got.length;el.setAttribute('aria-label','Passport stamps');{const n=got.length<=5?got.length:Math.ceil(got.length/2);el.style.maxWidth=(n*46+(n-1)*10+2)+'px';}el.setAttribute('role','list');el.innerHTML=got.length?got.map((x,k)=>{const[c,t]=STAMP[x.id]||['#26305a',x.name];return`<span class="stamp" role="listitem" style="--c:${c};--r:${(k%2?6:-8)+(k*3%5)}deg;--mp:${k*23%70}px ${k*37%70}px" title="${x.name}"><b>${t}</b><small>${x.name}</small></span>`;}).join(''):'';}
+function stamps(){const got=CITIES.filter(x=>starsOf(x.id)>0);const el=$('stamps');el.hidden=!got.length;el.setAttribute('aria-label','Passport stamps');{const n=got.length<=5?got.length:Math.ceil(got.length/2);el.style.maxWidth=(n*46+(n-1)*10+2)+'px';}el.setAttribute('role','list');el.innerHTML=got.length?got.map((x,k)=>{const[c,t]=STAMP[x.id]||['#26305a',x.name];return`<span class="stamp${x.id===FRESH?' fresh':''}" role="listitem" style="--c:${c};--r:${(k%2?6:-8)+(k*3%5)}deg;--mp:${k*23%70}px ${k*37%70}px" title="${x.name}"><b>${t}</b><small>${x.name}</small></span>`;}).join(''):'';if(FRESH&&got.some(x=>x.id===FRESH)){FRESH=null;if(AC&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>sfx('stamp'),560);}}
 function setCity(i){CITY=CITIES[i];BEST=bestOf(CITY.id);
   $('stagel').textContent=`Stage ${i+1} • ${CITY.name}${CITY.preview?' · Preview':''}`;
   $('r3s').textContent=CITY.kidCard;$('r4b').textContent=CITY.prec.title;$('r4s').textContent=CITY.prec.card;
@@ -1482,13 +1490,20 @@ function startGame(){fanStop();au();newState('play');show(null);$('prog').style.
 function toTitle(){fanStop();$('evchip').hidden=true;newState('attract');setCity(CITIES.indexOf(CITY));show('title');$('hud').hidden=true;$('bossbar').hidden=true;$('bpause').hidden=true;$('best').textContent=BEST.toLocaleString('en-GB');mus.on=false;}
 function pauseGame(){if(!G||G.mode!=='play')return;G.mode='pause';mus.on=false;show('pausem');$('bresume').focus();}
 function resume(){if(G.mode!=='pause')return;au();G.mode='play';mus.on=true;show(null);last=performance.now();}
+let FAN=[],FRESH=null;function fanStop(){FAN.forEach(clearTimeout);FAN=[];}
 function finish(win){
   G.mode=win?'clear':'over';mus.on=false;$('bpause').hidden=true;
   const isNew=G.score>BEST&&G.score>0;if(isNew){BEST=G.score;try{localStorage.setItem('ps.best.'+CITY.id,BEST);}catch(e){}}
   const ci=CITIES.indexOf(CITY),nx=CITIES[ci+1];
   if(win&&ci===UNLOCK&&nx&&!nx.soon){UNLOCK=ci+1;try{localStorage.setItem('ps.unlock',UNLOCK);}catch(e){}}
   if(win){const st=[1,G.bumps===0?1:0,G.wrong===0?1:0],n=st[0]+st[1]+st[2],old=starsOf(CITY.id);if(n>old)try{localStorage.setItem('ps.stars.'+CITY.id,n);}catch(e){}
-    $('cstars').innerHTML=[['Cleared',st[0]],['No bumps',st[1]],['No wrong slaps',st[2]]].map(([l,v],k)=>`<div class="star${v?' on':''}" style="--d:${k*.25}s"><b aria-hidden="true"></b><span>${l}</span></div>`).join('');$('cstars').setAttribute('aria-label',n+' of 3 stars');
+    $('cstars').innerHTML=[['Cleared',st[0]],['No bumps',st[1]],['No wrong slaps',st[2]]].map(([l,v])=>`<div class="star"><b aria-hidden="true"></b><span>${l}</span></div>`).join('');
+    // fanfare: each star won lands in turn, rising in pitch; stars beyond your old best say New!; a first clear ends with the passport stamp
+    fanStop();const els=[...$('cstars').children],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let t=rm?0:550,j=0;
+    st.forEach((v,k)=>{if(!v)return;const o=j++;FAN.push(setTimeout(()=>{els[k].classList.add('on');if(o>=old)els[k].insertAdjacentHTML('beforeend','<i class="nw">New!</i>');sfx('star',o);},t));if(!rm)t+=430;});
+    const cs=$('cstamp');cs.hidden=true;
+    if(old===0){const[c2,t2]=STAMP[CITY.id]||['#26305a',CITY.name];cs.style.setProperty('--c',c2);cs.style.setProperty('--r','-12deg');cs.querySelector('b').textContent=t2;cs.querySelector('small').textContent=CITY.name;FRESH=CITY.id;
+      FAN.push(setTimeout(()=>{cs.hidden=false;sfx('stamp');},t+(rm?0:250)));}$('cstars').setAttribute('aria-label',n+' of 3 stars');
     $('ctitle').textContent=CITY.name+' cleared!';$('cthanks').textContent=CITY.thanks;const open=nx&&!nx.soon;$('bnext').hidden=!open;if(open)$('bnext').lastChild.textContent='Go to '+nx.name;$('cnext').textContent=open?'Next stop: '+nx.name+(nx.preview?' (preview)':'')+'.':nx?'Next stop: '+nx.name+'. Coming soon.':'You’ve seen every city so far.';$('cnext').hidden=open;}
   const p=win?'c':'o',fmt=n=>n.toLocaleString('en-GB');
   $(p+'score').textContent=fmt(G.score);$(p+'best').textContent=fmt(BEST);$(p+'new').hidden=!isNew;
