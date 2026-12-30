@@ -1113,14 +1113,15 @@ function spawn(){
   const help=G.mode==='play'&&w>=1&&n===1&&CITY.helper&&Math.random()<.16&&!G.peds.some(p=>p.helper&&!p.res);
   if(help)type=CITY.helper.as;
   for(let i=0;i<n;i++){const q=mkPed(n===2?pick(CITY.pair):type,free[i]);if(help){q.helper=1;q.dz=[];q.ph=1;}G.peds.push(q);}
-  if(help&&!G.seen.help){G.seen.help=1;banner(CITY.helper.title,CITY.helper.sub);}
+  if(help&&!G.seen.help&&soft(CITY.helper.title,CITY.helper.sub))G.seen.help=1;
   if(type==='panadero'&&G.mode==='play')sfx('bell');
   if(G.mode==='play'&&n===1){
-    if(type==='kid'&&!G.seen.kid){G.seen.kid=1;banner('Kids: dodge only','Slapping one costs points');}
-    if(T[type].precious&&!G.seen.pr){G.seen.pr=1;banner(CITY.prec.title,CITY.prec.sub);}
+    if(type==='kid'&&!G.seen.kid&&soft('Kids: dodge only','Slapping one costs points'))G.seen.kid=1;
+    if(T[type].precious&&!G.seen.pr&&soft(CITY.prec.title,CITY.prec.sub))G.seen.pr=1;
   }
 }
 const exitX=p=>{const e=V2?1.38:1.85;return p.x<-.3?-e:p.x>.3?e:(Math.random()<.5?-e:e);};
+function soft(a,b){if(G.t-(G.hardB??-99)<3.4)return false;banner(a,b);return true;} // tips wait while a big moment's banner is up
 function hard(a,b){G.hardB=G.t;banner(a,b);}
 function pop(x,y,txt,col,size){G.pops.push({x,y,txt,col:col||'#fff',t:0,size:size||26});}
 function addFly(x,y,s,kind){G.fly.push({x,y,vx:(Math.random()<.5?-1:1)*rnd(450,850)*Math.max(.55,s),vy:-rnd(650,950)*Math.max(.6,s),r:0,vr:rnd(-14,14),sz:Math.max(12,UNIT*s*.17)*(kind==='tablet'?1.5:1),t:0,kind});}
