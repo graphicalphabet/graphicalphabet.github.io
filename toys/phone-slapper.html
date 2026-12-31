@@ -854,8 +854,8 @@ const SFX={
   combo(t){const n=AC.currentTime,b=[523,587,659,784,880][Math.min(4,(t||2)-1)];[1,1.25,1.5,2].forEach((m,i)=>tone(n+i*.055,'p25',b*m,0,.09,.16,.004));tone(n+.22,'triangle',b*2,0,.22,.12,.005);},
   cbreak(){const n=AC.currentTime;tone(n,'triangle',660,330,.28,.14,.005);tone(n+.05,'p25',494,247,.24,.07,.005);},
   phase(){const t=AC.currentTime;for(let i=0;i<4;i++)taiko(t+i*.09,.45+i*.08);[0,3,7,10].forEach((n,i)=>tone(t+.1+i*.07,'p25',220*2**(n/12),0,.12,.1,.004));},
-  scramble(){const t=AC.currentTime;for(let k=0;k<3;k++){const d=t+k*.42;tone(d,'sine',2600,3300,.07,.07,.003);tone(d+.1,'sine',2600,3300,.07,.07,.003);}}, // Tokyo's 'piyo piyo' crossing chirp
-  parade(){const t=AC.currentTime;[0,4,7,12,7,12].forEach((n,i)=>{tone(t+i*.11,'sawtooth',392*2**(n/12),0,.12,.05,.01);tone(t+i*.11,'p25',392*2**(n/12),0,.1,.05,.006);});for(let i=0;i<4;i++)taiko(t+i*.22,.4);},
+  scramble(){const t=AC.currentTime;for(let k=0;k<4;k++){const d=t+k*.36;piyo(d,1.4);}}, // Tokyo's 'piyo piyo' crossing chirp
+  parade(){const t=AC.currentTime;[0,4,7,12,7,12].forEach((n,i)=>{tone(t+i*.11,'sawtooth',392*2**(n/12),0,.14,.09,.01);tone(t+i*.11,'p25',392*2**(n/12),0,.12,.08,.006);});for(let i=0;i<4;i++)taiko(t+i*.22,.4);},
   lu(){const t=AC.currentTime;tone(t,'sine',1568,0,.5,.06,.004);tone(t+.14,'sine',2093,0,.6,.05,.004);},
   spot(){const t=AC.currentTime;[0,4,7,12,16].forEach((n,i)=>tone(t+i*.05,'triangle',784*2**(n/12),0,.18,.11,.004));tone(t+.28,'sine',3136,0,.5,.05,.004);},
   star(i){const t=AC.currentTime,f=[1047,1319,1568][i]||1568;tone(t,'triangle',f,0,.32,.13,.004);tone(t+.04,'sine',f*2,0,.3,.06,.004);tone(t+.08,'sine',f*3,0,.25,.03,.004);
@@ -899,11 +899,19 @@ function stepTokyo(t,i,w,boss,sd){const bar=i>>3,pos=i%8,tr=boss?2:0;
     if(w>=1&&(beat===4||beat===12))ka(t,1);
     if((w>=2||boss)&&pos%2===1)kane(t,.8);
     if(boss&&pos%2===0)ka(t,.5);}
+// street-event music: layered over the city loop while an event's window is open
+function piyo(t,v){tone(t,'sine',2500,3400,.06,.09*v,.003,MU);tone(t+.09,'sine',2500,3400,.06,.09*v,.003,MU);} // Tokyo's crossing signal
+const PARADE=[0,_,4,7, 12,_,11,12, 9,_,7,_, 4,5,7,_, 5,_,9,12, 14,_,12,9, 7,_,4,_, 7,_,_,_];
+function trumpet(t,n,dur,v){const f=392*2**(n/12);tone(t,'sawtooth',f,0,dur,.045*v,.012,MU);tone(t,'p25',f,0,dur,.04*v,.008,MU);}
+function stepEvent(t,i,sd){const e=G.ev;if(!e||e.done)return;
+  if(e.k==='scramble'){if(i%4===0)piyo(t,1);noise(t,.015,'highpass',7000,.7,.06,.001,null,MU);} // chirps on the beat, a ticking hat for urgency
+  else{const n=PARADE[i%32];if(n!==null){trumpet(t,n,sd*1.7,1);trumpet(t,n-(n%12===0||n%12===7?5:3),sd*1.7,.8);} // two trumpets in thirds
+    if(i%4===0)taiko(t,i%8===0?1:.7);if(i%4===2)noise(t,.03,'bandpass',3000,1.2,.12,.001,null,MU);}}
 function musicTick(){
   if(!AC||muted||!mus.on||!G||G.mode!=='play')return;
-  const w=G.wave,boss=w===3,bpm=CITY.bpm[w]||CITY.bpm[0],sd=60/bpm/2;
+  const w=G.wave,boss=w===3,evx=G.ev&&!G.ev.done,bpm=(CITY.bpm[w]||CITY.bpm[0])*(evx&&G.ev.k==='scramble'?1.15:1),sd=60/bpm/2;
   if(mus.next<AC.currentTime)mus.next=AC.currentTime+.05;
-  while(mus.next<AC.currentTime+.15){CITY.step(mus.next,mus.step,w,boss,sd);mus.next+=sd;mus.step=(mus.step+1)%64;}
+  while(mus.next<AC.currentTime+.15){CITY.step(mus.next,mus.step,w,boss,sd);if(evx)stepEvent(mus.next,mus.step,sd);mus.next+=sd;mus.step=(mus.step+1)%64;}
 }
 /* ---------- Mexico City: painted signs, papel picado, jacarandas ---------- */
 const MCOL=['#ec6a3c','#f6ad3f','#3aa38c','#e65a86','#4d68a6','#f8d25a','#a5c26a','#ecc99a','#f2925a','#9065ae','#f78f94','#5fae9c'];
